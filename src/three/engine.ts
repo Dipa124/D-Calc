@@ -162,7 +162,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
     scene.add(eye)
     return eye
   })
-  const haunt = { who: 3, open: 0, until: 0 }
+  const haunt = { who: 3, height: 0.2, open: 0, until: 0 }
 
   const paintWalls = (name: 'light' | 'dark') => {
     const [paint, light, shade] = WALLS[name]
@@ -207,6 +207,18 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
   /** Late afternoon: low sun, long shadows. */
   const rest = () => { aim.set(half.x * 0.15, half.y * 1.5, 3.1) }
   const spot = new Vector3()
+  /** Where a given height of a piece casts its shadow on the wall. */
+  const shadowOf = (p: Piece, height: number) => {
+    const crown = p.z + p.size * height
+    const reach = crown / Math.max(0.5, lamp.position.z - crown)
+    return spot.set(p.x + (p.x - lamp.position.x) * reach, p.y + (p.y - lamp.position.y) * reach, 0)
+  }
+  /** Eyes need bare wall: no piece or label on top, and inside the frame. */
+  const free = () => Math.abs(spot.x) < half.x - 0.3 && Math.abs(spot.y) < half.y - 0.2 && pieces.every((o) => {
+    const dx = Math.abs(spot.x - o.x) / o.size
+    const dy = (spot.y - o.y) / o.size
+    return Math.hypot(dx, dy) > 0.98 && !(dx < 1 && dy < -0.75 && dy > -1.75)
+  })
 
   function step(now: number) {
     const dt = Math.min(0.04, (now - before) / 1000)
@@ -242,12 +254,8 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
       p.toy.group.position.set(p.x * fit, p.y * fit, p.z)
       p.toy.group.scale.setScalar(p.size * fit)
     })
-    // The shadow of the piece falls here; the eyes open only if it is long enough.
     const p = pieces[haunt.who]!
-    const crown = p.z + p.size * 0.45
-    const reach = crown / Math.max(0.5, lamp.position.z - crown)
-    spot.set(p.x + (p.x - lamp.position.x) * reach, p.y + (p.y - lamp.position.y) * reach, 0)
-    const long = Math.hypot(spot.x - p.x, spot.y - p.y) > p.size * 1.25
+    const long = shadowOf(p, haunt.height) && free()
     const want = long && next >= pieces.length && (now < haunt.until || calm.matches) ? 1 : 0
     if (Math.abs(want - haunt.open) > 0.01) busy = true
     haunt.open += (want - haunt.open) * (calm.matches ? 1 : 1 - Math.exp(-dt * 14))
@@ -285,10 +293,10 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
     const now = performance.now()
     if (now < haunt.until) return
     if (haunt.open < 0.05) {
-      // Low pieces far from the lamp have room behind them for a pair of eyes.
-      const { x, y } = lamp.position
-      const far = pieces.map((p, i) => ({ i, d: Math.hypot(p.x - x, p.y - y) * p.z * (p.y - y < 0 ? 1 : 0.4) })).sort((a, b) => b.d - a.d)
-      haunt.who = far[Math.floor(Math.random() * 3)]!.i
+      const dens = pieces.flatMap((p, i) => [-0.4, -0.1, 0.2, 0.5].filter((h) => shadowOf(p, h) && free()).map((h) => [i, h] as const))
+      const den = dens[Math.floor(Math.random() * dens.length)]
+      if (!den) return
+      ;[haunt.who, haunt.height] = den
       haunt.until = now + 3200
     }
     wakeUp()

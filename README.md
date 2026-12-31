@@ -1,159 +1,37 @@
 # D-Calc
 
-**Free Professional FDM 3D Printing Price Calculator**
+Calculadora de precios para impresión 3D. Pruébala en **https://dipa124.github.io/D-Calc/**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+![Portada de D-Calc: ocho piezas de cerámica, una por cada coste, con su sombra](public/og.png)
 
-D-Calc is a professional, free, and open-source cost calculator for FDM 3D printing. Estimate filament, time, energy, and labor costs with industrial precision — no account required.
+Abre un STL, 3MF o G-code, o escribe el peso y el tiempo, y D-Calc te dice cuánto cobrar. Cuenta el material, la máquina, la luz, tu tiempo, los fallos, los gastos fijos, el envío, las comisiones y los impuestos.
 
-## Features
+- **Sin cuenta ni servidor.** Los trabajos se guardan en tu navegador; puedes descargar y restaurar una copia.
+- **Presupuesto para el cliente** en un enlace que no lleva tus costes ni tu margen.
+- **Cuatro idiomas**: español, inglés, euskera y chino. Tema claro y oscuro.
 
-- **Accurate Cost Calculation** — Material, printer depreciation, electricity, maintenance, labor, supervision, finishing, failure risk, overhead, tax, packaging, shipping, and design time
-- **4 Pricing Tiers** — Competitive (25%), Standard (60%), Premium (120%), Luxury (200%) margin presets
-- **4 Sale Types** — Wholesale, Retail, Custom multiplier, Rush
-- **50+ Printer Presets** — Real specs from Bambu Lab, Prusa, Creality, Anycubic, Artillery, Elegoo, QIDI, Voron, and more
-- **14 Filament Types** — PLA, PLA+, ABS, PETG, TPU, Nylon, Carbon Fiber, Wood Fill, Metal Fill, HIPS, PVA, ASA, PC, Custom
-- **8 Finishing Options** — None, Light Sanding, Full Sanding, Primer & Paint, Full Paint, Vapor Smoothing, Epoxy Coating, Custom
-- **Multi-Currency** — 10 currencies with automatic region detection (EUR, USD, GBP, CNY, JPY, CAD, AUD, MXN, BRL, INR)
-- **Multi-Language** — Spanish, English, Chinese, Basque (Euskera) with auto-detection
-- **Dark/Light Theme** — With smooth animated toggle
-- **Project Management** — Save projects, manage sub-pieces, track sales (with account)
-- **Export** — Producer Report (detailed breakdown) + Customer Invoice
-- **Sales Dashboard** — Revenue tracking, statistics, monthly breakdown (with account)
-- **No Account Required** — Use all calculator features without signing up
+## Cómo está hecha
 
-## Tech Stack
+| Parte | Dónde | Con qué |
+|---|---|---|
+| Cálculo de precios y lectura de archivos | `core/` | Rust compilado a WebAssembly |
+| Interfaz | `src/` | React, TypeScript y CSS propio |
+| Piezas 3D, modeladas por código | `src/three/` | three.js, cargado aparte cuando el navegador está libre |
 
-- **Framework**: Next.js 16 with App Router
-- **Language**: TypeScript 5
-- **Styling**: Tailwind CSS 4 + shadcn/ui
-- **Animations**: Framer Motion
-- **Database**: Prisma ORM with SQLite
-- **Auth**: NextAuth.js v4
-- **Fonts**: Space Grotesk + DM Sans
+El 3D solo dibuja mientras algo se mueve. Sin WebGL, la calculadora funciona igual.
 
-## Getting Started
+## Desarrollo
 
-### Prerequisites
-
-- Node.js 18+ or Bun
-- npm, yarn, or bun
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/Dipa124/D-Calc.git
-cd D-Calc
-
-# Install dependencies
-npm install
-# or
-bun install
-
-# Set up the database
-npx prisma db push
-# or
-bun run db:push
-
-# (Optional) Seed demo account
-npx prisma db seed
-# or
-bun run db:seed
-
-# Start the development server
+```sh
+npm ci
 npm run dev
-# or
-bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+| Orden | Qué hace |
+|---|---|
+| `npm test` | Pruebas de la interfaz |
+| `npm run test:e2e` | Pruebas en un navegador real, con accesibilidad (antes, `npm run build`) |
+| `cargo test --manifest-path core/Cargo.toml` | Pruebas del cálculo |
+| `npm run core` | Recompila el núcleo; hace falta Rust con `wasm32-unknown-unknown` |
 
-### Demo Account
-
-A test account is available for exploring authenticated features:
-
-- **Email**: `demo@dcalc.app`
-- **Password**: `demo123`
-
-### Environment Variables
-
-Copy `.env.example` to `.env` and configure:
-
-```env
-# Database (SQLite by default)
-DATABASE_URL="file:./db/custom.db"
-
-# NextAuth
-NEXTAUTH_SECRET="your-secret-key-here"
-NEXTAUTH_URL="http://localhost:3000"
-```
-
-For production, generate a secure secret:
-
-```bash
-openssl rand -base64 32
-```
-
-## Deployment
-
-### Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Import the repository on [vercel.com](https://vercel.com)
-3. Configure environment variables
-4. Deploy
-
-### Manual
-
-```bash
-npm run build
-npm start
-```
-
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── page.tsx              # Main calculator page
-│   ├── layout.tsx            # Root layout with SEO, fonts, providers
-│   ├── globals.css           # Theme variables, glass morphism, animations
-│   └── api/                  # API routes (auth, projects, sales)
-├── components/
-│   ├── calculator/           # App-specific components
-│   └── ui/                   # shadcn/ui primitives
-├── hooks/                    # Custom React hooks
-├── lib/                      # Core logic
-│   ├── calculator.ts         # FDM cost calculation engine
-│   ├── currency.ts           # Currency definitions and formatting
-│   ├── i18n.ts               # Translations (ES, EN, ZH, EU)
-│   ├── printers.ts           # 50+ FDM printer database
-│   ├── types.ts              # TypeScript types and defaults
-│   └── auth.ts               # NextAuth configuration
-└── prisma/
-    ├── schema.prisma         # Database schema
-    └── seed.ts               # Demo data seed
-```
-
-## Adding/Editing Translations
-
-Translations are in `src/lib/i18n.ts`. Each locale has a complete `Translations` object.
-
-To add a new language:
-
-1. Add the locale code to the `Locale` type: `'es' | 'en' | 'zh' | 'eu' | 'your-locale'`
-2. Add the locale name and flag to `LOCALE_NAMES` and `LOCALE_FLAGS`
-3. Add the detection logic in `detectLocale()`
-4. Add the full translation object in the `translations` record
-
-To edit existing translations (e.g., Basque/Euskera), modify the `eu` key in the `translations` object in `src/lib/i18n.ts`.
-
-## License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Built with [Next.js](https://nextjs.org/), [shadcn/ui](https://ui.shadcn.com/), [Framer Motion](https://www.framer.com/motion/), and [Prisma](https://www.prisma.io/)
-- Printer data sourced from manufacturer specification sheets
+`npm run build` deja en `dist/` una web estática que sirve cualquier alojamiento.

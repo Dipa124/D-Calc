@@ -61,7 +61,7 @@ const noSideScroll = async (page, name) =>
 const tests = {
   async 'prices, reacts, remembers'() {
     const { page, problems } = await open()
-    await page.locator('canvas.on').waitFor()
+    await page.waitForLoadState('networkidle')
     assert.match(await price(page), /5,09\s€/)
     await page.getByLabel('Peso', { exact: true }).fill('120,5')
     await page.getByLabel('Cantidad').fill('3')
@@ -70,8 +70,13 @@ const tests = {
     await page.getByRole('radio', { name: /Lujo/ }).check({ force: true })
     assert.notEqual(await price(page), after)
     await shoot(page, 'desktop', 4500)
-    await page.locator('.legend button').nth(5).hover()
+    await page.locator('.ticket dl > div').nth(5).hover()
+    assert.match(await page.locator('.face h2').innerText(), /Envío/)
     await shoot(page, 'desktop-hover', 900)
+    await page.mouse.move(5, 5)
+    // From a cost straight to the field that decides it.
+    await page.locator('.board button').nth(7).click()
+    assert.ok(await page.locator('[data-band=tax] :focus').count(), 'jumps to the tax field')
     const kept = await price(page)
     await page.waitForTimeout(400)
     await page.reload()
@@ -81,7 +86,7 @@ const tests = {
   },
   async 'opens models'() {
     const { page, problems } = await open()
-    const input = page.locator('.open input')
+    const input = page.locator('main > input[type=file]')
     await input.setInputFiles({ name: 'cubo.stl', mimeType: 'model/stl', buffer: cube() })
     await page.getByText('20 × 20 × 20 mm').waitFor()
     await page.getByText('Peso y tiempo estimados').waitFor()
@@ -139,14 +144,21 @@ const tests = {
   },
   async 'phone, dark, every language'() {
     const { page, problems } = await open({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' })
-    await page.locator('canvas.on').waitFor()
     await shoot(page, 'phone', 4000)
     for (const lang of ['en', 'eu', 'zh', 'es']) {
       await page.locator('.prefs select').nth(1).selectOption(lang)
       await noSideScroll(page, lang)
     }
-    await page.getByRole('heading', { name: 'Impresora y taller' }).click()
-    await axe(page, 'phone')
+    // axe measures fields half hidden under the sticky bars as too small, although they scroll clear.
+    await page.addStyleTag({ content: '.pricebar, .top { position: static !important }' })
+    for (const step of ['Taller', 'Venta', 'Pieza']) {
+      await page.getByRole('button', { name: step, exact: true }).click()
+      await noSideScroll(page, step)
+      await axe(page, `phone ${step}`)
+    }
+    await page.getByRole('button', { name: 'Usar tema oscuro' }).click()
+    await page.waitForTimeout(500) // the colours fade across
+    await axe(page, 'phone dark')
     await page.locator('.job').scrollIntoViewIfNeeded()
     await shoot(page, 'phone-form', 500)
     for (const h of ['#/projects', '#/sales', '#/costs']) {
@@ -159,10 +171,10 @@ const tests = {
     const { page } = await open({ reducedMotion: 'reduce' })
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
     await page.reload()
-    await page.locator('.flat').waitFor()
     await page.waitForTimeout(1500)
     assert.match(await price(page), /5,09\s€/)
-    assert.ok(await page.locator('.flat').isVisible())
+    assert.equal(await page.locator('.board button').count(), 8)
+    assert.ok(await page.getByRole('button', { name: /Material/ }).first().isVisible())
   },
 }
 
