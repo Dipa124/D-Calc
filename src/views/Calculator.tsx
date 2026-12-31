@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import type { Key } from '../i18n'
 import { chosen, quote as price } from '../lib/core'
@@ -7,6 +7,7 @@ import { clientQuote, encodeQuote } from '../lib/share'
 import { getState, newId, newProject, patchPiece, patchProject, saveProject, setState, useStore } from '../lib/store'
 import { BANDS, familyOf, FILAMENTS, type BandId, type ModelInfo, type SubPiece } from '../lib/types'
 import { TextField } from '../ui/fields'
+import { Icon, type IconName } from '../ui/Icon'
 import { useI18n } from '../ui/i18n-context'
 import { toast, undoable } from '../ui/toast'
 import { fromGeometry, PieceEditor, toTime } from './PieceEditor'
@@ -19,7 +20,7 @@ const ERRORS: Record<string, Key> = {
 /** Meshes stay in memory only: they are too big for browser storage. */
 const meshes = new Map<string, Shape>()
 export const ownQuotes = new Set<string>()
-const STEPS = [['piece', 'job1'], ['workshop', 'job2'], ['sale', 'job3']] as const satisfies [string, Key][]
+const STEPS = [['piece', 'job1', 'cube'], ['workshop', 'job2', 'wrench'], ['sale', 'job3', 'tag']] as const satisfies [string, Key, IconName][]
 const welcome = (() => { try { return localStorage.getItem('dcalc:v10') === null } catch { return true } })()
 
 const WHERE: Record<BandId, (typeof STEPS)[number][0]> = {
@@ -125,32 +126,34 @@ export function Calculator() {
           <div className="job">
             <TextField className="title" label={t('projectName')} value={project.name} placeholder={t('untitled')} onChange={(name) => patchProject({ name })} />
             <button type="button" className="quiet" onClick={() => undoable(t('newDone'), ['project', 'activePiece'], newProject)}>{t('newProject')}</button>
-            <button type="button" className="button line" onClick={() => { saveProject(tier.price); toast(t('saved')) }}>{t('save')}</button>
+            <button type="button" className="button line" onClick={() => { saveProject(tier.price); toast(t('saved')) }}><Icon name="save" />{t('save')}</button>
           </div>
-          <div className="steps" role="group" aria-label={t('details')}>
-            {STEPS.map(([id, label]) => (
+          <div className="steps" role="group" aria-label={t('details')} style={{ '--at': STEPS.findIndex(([id]) => id === step) } as CSSProperties}>
+            {STEPS.map(([id, label, icon]) => (
               <button key={id} type="button" aria-pressed={step === id} onClick={() => setStep(id)}>
-                {t(label)}
+                <Icon name={icon} />{t(label)}
               </button>
             ))}
           </div>
+          <div className="panel" key={step}>
           {step === 'piece' && (
             <PieceEditor key={piece.id} pieces={project.subPieces} piece={piece} busy={busy} lit={lit} bed={bed}
               onOpen={() => input.current!.click()} />
           )}
           {step === 'workshop' && <WorkshopForm params={project.params} lit={lit} />}
           {step === 'sale' && <SellingForm project={project} lit={lit} />}
+          </div>
         </div>
         <Stage project={project} quote={quote} tier={tier} shape={piece.model ? meshes.get(piece.id) : undefined} band={band} onBand={setBand} onPick={pick}>
           <div className="actions">
-            <button type="button" className="button sun" onClick={share}>{t('quoteButton')}</button>
+            <button type="button" className="button sun" onClick={share}><Icon name="doc" />{t('quoteButton')}</button>
             <button type="button" className="quiet" onClick={() => undoable(t('saleDone'), ['sales'], () => setState({
               sales: [{
                 id: newId(), projectName: project.name || t('untitled'), tier: tier.tier, currency: project.currency,
                 price: tier.price, profit: tier.profit, soldAt: Date.now(),
               }, ...getState().sales],
-            }))}>{t('recordSale')}</button>
-            <a className="quiet" href="#/costs">{t('costSheet')}</a>
+            }))}><Icon name="receipt" />{t('recordSale')}</button>
+            <a className="quiet" href="#/costs"><Icon name="calculator" />{t('costSheet')}</a>
           </div>
         </Stage>
       </div>

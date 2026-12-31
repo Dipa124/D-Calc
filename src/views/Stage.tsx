@@ -4,7 +4,13 @@ import { BANDS, TIERS, type BandId, type Project, type Quote, type TierQuote } f
 import type { Spot } from '../three/stage'
 import { AnimatedMoney } from '../ui/AnimatedMoney'
 import { Choice, NumberField } from '../ui/fields'
+import { Icon, type IconName } from '../ui/Icon'
 import { useI18n } from '../ui/i18n-context'
+
+const LEVELS: IconName[] = ['down', 'check', 'star', 'gem']
+export const BAND_ICONS: Record<BandId, IconName> = {
+  material: 'spool', machine: 'clock', labour: 'brush', risk: 'alert', overhead: 'home', delivery: 'truck', tax: 'percent', profit: 'coins',
+}
 
 export interface Shape { positions: Float32Array; holes: number }
 
@@ -34,10 +40,10 @@ export function Stage({ project, quote, tier, shape, band, onBand, onPick, child
       const dots = box.querySelectorAll('circle')
       const rows = box.querySelectorAll<HTMLElement>('dl > div')
       const list = box.querySelector('dl')!
-      const edge = list.offsetLeft - 8
+      const edge = list.offsetLeft - canvas.current!.offsetLeft
       spots.forEach((s, i) => {
         const row = rows[BANDS.length - 1 - i]!
-        const y = list.offsetTop + row.offsetTop + row.offsetHeight / 2
+        const y = list.offsetTop - canvas.current!.offsetTop + row.offsetTop + row.offsetHeight / 2
         const show = s.printed && latest.current.shares[i]! > 0.004
         paths[i]!.setAttribute('d', show ? `M${s.x} ${s.y}L${edge - 22} ${y}H${edge}` : '')
         dots[i]!.setAttribute('cx', String(s.x))
@@ -90,8 +96,8 @@ export function Stage({ project, quote, tier, shape, band, onBand, onPick, child
         <svg aria-hidden="true">{BANDS.map((b, i) => <g key={b.id} className={band === i ? 'on' : ''}><path /><circle fill={b.color} /></g>)}</svg>
         <dl aria-label={t('whereItGoes')}>
           {BANDS.map((b, i) => (
-            <div key={b.id} className={`${band === i ? 'on' : ''}${shares[i]! > 0.0005 ? '' : ' none'}`} onPointerEnter={() => onBand(i)}>
-              <dt><i style={{ background: b.color }} /><button type="button" onClick={() => onPick(b.id)} onFocus={() => onBand(i)} onBlur={() => onBand(-1)}>{t(b.id)}</button></dt>
+            <div key={b.id} data-band={b.id} className={`${band === i ? 'on' : ''}${shares[i]! > 0.0005 ? '' : ' none'}`} onPointerEnter={() => onBand(i)}>
+              <dt><i className="chip" aria-hidden="true"><Icon name={BAND_ICONS[b.id]} /></i><button type="button" onClick={() => onPick(b.id)} onFocus={() => onBand(i)} onBlur={() => onBand(-1)}>{t(b.id)}</button></dt>
               <dd>{money(amounts[i]!)}<em>{number(shares[i]! * 100, 0)} %</em></dd>
             </div>
           )).reverse()}
@@ -101,7 +107,7 @@ export function Stage({ project, quote, tier, shape, band, onBand, onPick, child
         <Choice
           className="tiers" legend={t('tier')} value={project.selectedTier}
           onChange={(selectedTier) => patchProject({ selectedTier })}
-          options={TIERS.map((id, i) => ({ value: id, label: t(id), detail: money(quote.tiers[i]!.price) }))}
+          options={TIERS.map((id, i) => ({ value: id, label: t(id), icon: LEVELS[i], detail: money(quote.tiers[i]!.price) }))}
         />
         <NumberField
           className="own" label={t('ownLabel')} hint={t('breakEven', money(quote.breakEven))} unit={project.currency} step={0.5} value={tier.price}

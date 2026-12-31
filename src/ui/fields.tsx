@@ -1,8 +1,8 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { newId } from '../lib/store'
 import type { Expense } from '../lib/types'
 import { useI18n } from './i18n-context'
-import { Icon } from './toast'
+import { Icon, type IconName } from './Icon'
 
 /** Accepts "0,15", "0.15" and "1.234,50"; null while it is not a number yet. */
 export function parseNumber(raw: string): number | null {
@@ -101,7 +101,7 @@ export function SelectField({ label, value, onChange, children, hint, className 
   )
 }
 
-export interface Option<T extends string> { value: T; label: string; detail?: string }
+export interface Option<T extends string> { value: T; label: string; detail?: string; icon?: IconName }
 /** One choice out of a few, always visible. */
 export function Choice<T extends string>({ legend, options, value, onChange, className = '' }: {
   legend: string; options: Option<T>[]; value: T; onChange: (v: T) => void; className?: string
@@ -110,11 +110,11 @@ export function Choice<T extends string>({ legend, options, value, onChange, cla
   return (
     <fieldset className={`choice ${className}`}>
       <legend>{legend}</legend>
-      <div className="options">
+      <div className="options" style={{ '--at': options.findIndex((o) => o.value === value) } as CSSProperties}>
         {options.map((o) => (
-          <label key={o.value}>
+          <label key={o.value} data-option={o.value}>
             <input type="radio" name={name} checked={o.value === value} onChange={() => onChange(o.value)} />
-            <span>{o.label}{o.detail && <b>{o.detail}</b>}</span>
+            <span>{o.icon && <Icon name={o.icon} />}{o.label}{o.detail && <b>{o.detail}</b>}</span>
           </label>
         ))}
       </div>

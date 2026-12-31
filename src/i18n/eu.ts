@@ -50,6 +50,7 @@ export const eu: Messages = {
   printerPrice: 'Inprimagailuaren prezioa', accessories: 'Osagarriak', payback: 'Amortizazio-epea', months: 'hilabete', dailyUse: 'Eguneko erabilera', maintenance: 'Mantentze-lanak',
   power: 'Batez besteko kontsumoa', electricity: 'Elektrizitatea', failure: 'Huts egindako inprimaketak', buffer: 'Ustekabeetarako tartea', bufferHint: 'Hutsegiteen kostua biderkatzen du',
   supervision: 'Gainbegiratzea', supervisionHint: 'Denboraren % 5ari aplikatzen zaio', monthly: 'Hileko gastu finkoak', monthlyHint: 'Alokairua, programak, asegurua…', addMonthly: 'Gehitu gastua',
+  marginBy: 'Marjina × {0}',
   saleType: 'Salmenta mota', wholesale: 'Handizka', retail: 'Partikularra', rush: 'Presazkoa', custom: 'Neurrira', multiplier: 'Marjinaren biderkatzailea',
   taxRate: 'BEZa', packaging: 'Enbalajea', shipping: 'Bidalketa', fee: 'Plataformaren komisioa', feeHint: 'Etsy, Amazon… azken prezioaren gainean', feeFixed: 'Komisio finkoa',
   minimum: 'Gutxieneko eskaera', rounding: 'Biribiltzea', roundNone: 'Biribildu gabe', round99: ',99rekin amaitu', round50: '0,50eko urratsak', round1: 'Zentimorik gabe', roundHint: 'Beti gorantz',

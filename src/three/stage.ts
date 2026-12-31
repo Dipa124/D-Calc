@@ -1,13 +1,17 @@
 import {
-  AlwaysStencilFunc, BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DecrementWrapStencilOp, DirectionalLight, DoubleSide,
-  FrontSide, GreaterDepth, Group, HemisphereLight, IncrementWrapStencilOp, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NotEqualStencilFunc,
-  PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Vector3, WebGLRenderer, ZeroStencilOp, type Material,
+  AlwaysStencilFunc, BackSide, BufferAttribute, BufferGeometry, Color, DecrementWrapStencilOp, DirectionalLight, DoubleSide,
+  ExtrudeGeometry, FrontSide, GreaterDepth, Group, HemisphereLight, IncrementWrapStencilOp, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  NotEqualStencilFunc,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Shape, Vector3, WebGLRenderer, ZeroStencilOp, type Material,
 } from 'three'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** Set when this machine cannot animate smoothly: the piece stays, the motion goes. */
 let slow = false
 const still = () => slow || calm.matches
+
+/** Blurring what lies behind each pane is also work for the graphics card. */
+const plainGlass = () => document.documentElement.classList.add('plain')
 
 const HEIGHT = 2
 const BINS = 96
@@ -100,7 +104,30 @@ function outline(g: BufferGeometry, height: number) {
   return reach
 }
 
+const PLATE = 1.9
+/** The print bed: a slab with its grid. */
+function bed() {
+  const s = new Shape()
+  const a = PLATE / 2
+  const r = 0.12
+  s.moveTo(-a + r, -a).lineTo(a - r, -a).quadraticCurveTo(a, -a, a, -a + r).lineTo(a, a - r).quadraticCurveTo(a, a, a - r, a)
+    .lineTo(-a + r, a).quadraticCurveTo(-a, a, -a, a - r).lineTo(-a, -a + r).quadraticCurveTo(-a, -a, -a + r, -a)
+  const slab = new ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 10 })
+  slab.rotateX(-Math.PI / 2).translate(0, -0.058, 0)
+  const lines: number[] = []
+  const edge = a - 0.09
+  for (let i = 0; i <= 10; i++) {
+    const k = -edge + (i / 10) * edge * 2
+    lines.push(k, 0.002, -edge, k, 0.002, edge, -edge, 0.002, k, edge, 0.002, k)
+  }
+  const grid = new BufferGeometry()
+  grid.setAttribute('position', new BufferAttribute(new Float32Array(lines), 3))
+  return { slab, grid }
+}
+
 export interface Spot { x: number; y: number; printed: boolean }
+
+const REST = -0.55
 
 export function mountStage(canvas: HTMLCanvasElement, colors: string[], theme: 'light' | 'dark', onLayout: (spots: Spot[]) => void) {
   const n = colors.length
@@ -108,36 +135,48 @@ export function mountStage(canvas: HTMLCanvasElement, colors: string[], theme: '
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   const gl = renderer.getContext()
   const info = gl.getExtension('WEBGL_debug_renderer_info')
-  if (/swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) slow = true
+  if (/swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) {
+    slow = true
+    plainGlass()
+  }
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
   renderer.setPixelRatio(slow ? 0.75 : Math.min(devicePixelRatio, 2))
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(22, 1, 0.1, 40)
-  const sky = new HemisphereLight('#ffffff', '#c9d2dc', 1.7)
-  const key = new DirectionalLight('#fff7ee', 2.5)
+  const sky = new HemisphereLight('#ffffff', '#c4c6cb', 1.7)
+  const key = new DirectionalLight('#fff6ec', 2.4)
   key.position.set(-3.2, 5.2, 4.2)
   key.castShadow = true
   key.shadow.mapSize.set(1024, 1024)
   key.shadow.radius = 5
   key.shadow.normalBias = 0.025
   Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 2.6, bottom: -2.4, near: 1, far: 14 })
-  const rim = new DirectionalLight('#dbe8ff', 0.9)
+  const rim = new DirectionalLight('#ffffff', 1.1)
   rim.position.set(4, 2.5, -3)
-  const plinth = new Mesh(new CylinderGeometry(1.12, 1.12, 0.1, 96), new MeshStandardMaterial({ roughness: 0.9 }))
-  plinth.position.y = -0.05
-  plinth.receiveShadow = plinth.castShadow = true
+  const { slab, grid } = bed()
+  const slabSkin = new MeshStandardMaterial({ roughness: 0.95, transparent: true })
+  const plate = new Mesh(slab, slabSkin)
+  plate.receiveShadow = plate.castShadow = true
+  plate.renderOrder = -1
+  const ruled = new LineSegments(grid, new LineBasicMaterial({ transparent: true }))
   const floor = new Mesh(new PlaneGeometry(14, 14), new ShadowMaterial({ opacity: 0.16 }))
   floor.rotation.x = -Math.PI / 2
-  floor.position.y = -0.1
+  floor.position.y = -0.07
+  floor.renderOrder = -3
   floor.receiveShadow = true
-  scene.add(sky, key, rim, plinth, floor)
+  scene.add(sky, key, rim, floor)
 
   // ─── The piece: one material that knows where each cost starts and ends ───
   const u = {
     uEdge: { value: new Float32Array(n + 1) },
-    uPaint: { value: colors.map((c) => new Color(c)) },
+    // The same hues as the list, quieter: a large surface needs less colour than an icon.
+    uPaint: { value: colors.map((c) => {
+      const quiet = new Color(c)
+      const hsl = quiet.getHSL({ h: 0, s: 0, l: 0 })
+      return quiet.setHSL(hsl.h, hsl.s * 0.62, hsl.l * 0.98)
+    }) },
     uLit: { value: new Float32Array(n).fill(1) },
     uFade: { value: new Color() },
     uGap: { value: new Color() },
@@ -146,7 +185,7 @@ export function mountStage(canvas: HTMLCanvasElement, colors: string[], theme: '
     uLayers: { value: new Vector3(0, 1, 0) },
   }
   const paint = (options: ConstructorParameters<typeof MeshStandardMaterial>[0] = {}) => {
-    const m = new MeshStandardMaterial({ roughness: 0.68, side: DoubleSide, ...options })
+    const m = new MeshStandardMaterial({ roughness: 0.85, side: DoubleSide, ...options })
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u)
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;\nuniform vec3 uLayers;\nvarying vec3 vAlong;')
@@ -162,13 +201,13 @@ float soft = max(fwidth(h), 1e-5);
 vec3 tint = mix(uFade, uPaint[0], uLit[0]);
 for (int i = 1; i < ${n}; i++) {
   tint = mix(tint, mix(uFade, uPaint[i], uLit[i]), smoothstep(-0.5, 0.5, (h - uEdge[i]) / soft));
-  if (uEdge[i] > 0.004 && uEdge[i] < 0.996) tint = mix(uGap, tint, smoothstep(0.0, 1.0, (abs(h - uEdge[i]) - 0.0028) / soft));
+  if (uEdge[i] > 0.004 && uEdge[i] < 0.996) tint = mix(uGap, tint, smoothstep(0.0, 1.0, (abs(h - uEdge[i]) - 0.0016) / soft));
 }
 diffuseColor.rgb = tint;`)
         // Fine layer lines along the real printing direction.
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 float line = dot(vAt, uLayers) * 260.0;
-normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2.2, fwidth(line))));`)
+normal = normalize(normal + vAlong * cos(line) * 0.12 * (1.0 - smoothstep(0.8, 2.2, fwidth(line))));`)
     }
     return m
   }
@@ -188,40 +227,53 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
     return mesh
   })
   const piece = new Group().add(body, ...carve)
-  scene.add(piece)
+  const exhibit = new Group().add(plate, ruled, piece)
+  scene.add(exhibit)
 
   let reach = new Float32Array(BINS * TURNS)
   let tall = HEIGHT
   const target = new Float32Array(n + 1)
   let hovered = -1
   let losing = false
-  let yaw = -0.5
+  let yaw = REST
   let spin = 0
   let growing = false
+  let held = false
+  const lean = { x: 0, y: 0, toX: 0, toY: 0 }
 
   const paintRoom = (name: 'light' | 'dark') => {
     const dark = name === 'dark'
-    ;(plinth.material as MeshStandardMaterial).color.set(dark ? '#4a5866' : '#ffffff')
-    ;(floor.material as ShadowMaterial).opacity = dark ? 0.4 : 0.16
-    sky.intensity = dark ? 1.35 : 1.7
-    u.uFade.value.set(dark ? '#4a5866' : '#d9e0e7')
-    u.uGap.value.set(dark ? '#202a35' : '#f4f7f9')
+    slabSkin.color.set(dark ? '#2c2c2f' : '#ffffff')
+    slabSkin.opacity = 0.9
+    ruled.material.color.set(dark ? '#ffffff' : '#30343a')
+    ruled.material.opacity = dark ? 0.13 : 0.12
+    ;(floor.material as ShadowMaterial).opacity = dark ? 0.55 : 0.2
+    sky.intensity = dark ? 1.35 : 1.8
+    u.uFade.value.set(dark ? '#3a3a3e' : '#cfd0d4')
+    u.uGap.value.set(dark ? '#0d0d0e' : '#fbfbfc')
   }
   paintRoom(theme)
+
+  const eye = new Vector3()
+  /** The viewpoint gives a little with the pointer, as when you lean to look at something. */
+  const aim = () => {
+    camera.position.set(eye.x + lean.x * eye.z * 0.05, eye.y - lean.y * eye.z * 0.035, eye.z)
+    camera.lookAt(0, 0.92, 0)
+  }
 
   const place = () => {
     const { clientWidth: w, clientHeight: h } = canvas
     if (!w || !h) return
     renderer.setSize(w, h, false)
     // The list of costs covers the right side, except on phones (same breakpoint as the CSS).
-    const free = innerWidth > 620 ? w - 262 : w
+    const free = innerWidth > 620 ? w - (innerWidth < 1080 || innerWidth > 1320 ? 294 : 262) : w
     camera.aspect = free / h
     camera.setViewOffset(free, h, 0, 0, w, h)
     // The plinth and the whole piece always fit, whatever the shape of the window.
     const half = Math.tan((camera.fov * Math.PI) / 360)
-    const far = Math.max(1.4 / half, 1.24 / half / camera.aspect)
-    camera.position.set(0, 0.9 + far * 0.19, far)
-    camera.lookAt(0, 0.85, 0)
+    const far = Math.max(1.5 / half, 1.3 / half / camera.aspect)
+    eye.set(0, 0.9 + far * 0.24, far)
+    aim()
     camera.updateProjectionMatrix()
     wake()
   }
@@ -230,7 +282,7 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
   const layout = () => {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
-    piece.updateMatrixWorld()
+    exhibit.updateMatrixWorld()
     const a = (((yaw / (Math.PI * 2)) % 1) + 1) % 1
     const turn = Math.round(a * TURNS) % TURNS
     onLayout(Array.from({ length: n }, (_, i) => {
@@ -255,7 +307,10 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
     if (++frames < 14) return
     if (spent / frames > 45) {
       if (renderer.getPixelRatio() > 1) renderer.setPixelRatio(1)
-      else slow = true
+      else {
+        slow = true
+        plainGlass()
+      }
       place()
     }
     frames = spent = 0
@@ -277,17 +332,22 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
     for (let i = 0; i < n; i++) u.uLit.value[i] = go(u.uLit.value[i]!, hovered < 0 || hovered === i || target[hovered + 1]! - target[hovered]! < 0.004 ? 1 : 0.12, 14, 0.01)
     if (growing) {
       // Printed from the plate up, once.
-      u.uTop.value = jump ? 1.01 : Math.min(1.01, u.uTop.value + dt * 1.1)
-      yaw += jump ? 0 : dt * 0.42 * (1.01 - u.uTop.value)
+      u.uTop.value = jump ? 1.01 : Math.min(1.01, u.uTop.value + dt * 0.8)
+      if (!held) yaw = REST - (jump ? 0 : 1.5 * (1.01 - u.uTop.value) ** 2.2)
       growing = u.uTop.value < 1.01
       busy = true
+    }
+    if (lean.x !== lean.toX || lean.y !== lean.toY) {
+      lean.x = go(lean.x, lean.toX, 5, 0.002)
+      lean.y = go(lean.y, lean.toY, 5, 0.002)
+      aim()
     }
     if (!dragging && Math.abs(spin) > 0.02 && !jump) {
       yaw += spin * dt
       spin *= Math.exp(-dt * 4)
       busy = true
     }
-    piece.rotation.y = yaw
+    exhibit.rotation.y = yaw
     // A price below cost leaves the piece about to topple.
     piece.rotation.z = go(piece.rotation.z, losing ? -0.13 : 0, 5)
     for (const c of carve) c.visible = !growing && c.geometry.hasAttribute('position')
@@ -307,6 +367,7 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
 
   const show = (positions: Float32Array | null, holes: number) => {
     for (const m of [body, ...carve]) m.geometry.dispose()
+    held = false
     let g: BufferGeometry
     if (positions) {
       const solid = positions.length - holes * 9
@@ -335,7 +396,7 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
     body.geometry = g
     u.uTall.value = tall
     reach = outline(g, tall)
-    yaw = -0.5
+    yaw = REST
     spin = 0
     u.uTop.value = 0
     growing = true
@@ -344,7 +405,7 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
 
   let dragging = false
   let last = 0
-  const down = (e: PointerEvent) => { dragging = true; last = e.clientX; spin = 0; canvas.setPointerCapture(e.pointerId); wake() }
+  const down = (e: PointerEvent) => { dragging = held = true; last = e.clientX; spin = 0; canvas.setPointerCapture(e.pointerId); wake() }
   const move = (e: PointerEvent) => {
     if (!dragging) return
     const by = (e.clientX - last) * 0.011
@@ -358,6 +419,18 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
   canvas.addEventListener('pointermove', move)
   canvas.addEventListener('pointerup', up)
   canvas.addEventListener('pointercancel', up)
+
+  const room = canvas.closest<HTMLElement>('.stage') ?? canvas
+  const follow = (e: PointerEvent) => {
+    if (still() || e.pointerType !== 'mouse') return
+    const box = room.getBoundingClientRect()
+    lean.toX = ((e.clientX - box.left) / box.width) * 2 - 1
+    lean.toY = ((e.clientY - box.top) / box.height) * 2 - 1
+    wake()
+  }
+  const settle = () => { lean.toX = lean.toY = 0; wake() }
+  room.addEventListener('pointermove', follow)
+  room.addEventListener('pointerleave', settle)
 
   const visible = new IntersectionObserver(([e]) => { onScreen = e!.isIntersecting; wake() })
   const sized = new ResizeObserver(place)
@@ -382,10 +455,12 @@ normal = normalize(normal + vAlong * cos(line) * 0.16 * (1.0 - smoothstep(0.8, 2
       gone = true
       ready = false
       renderer.setAnimationLoop(null)
+      room.removeEventListener('pointermove', follow)
+      room.removeEventListener('pointerleave', settle)
       visible.disconnect()
       sized.disconnect()
       scene.traverse((o) => {
-        if (!(o instanceof Mesh)) return
+        if (!(o instanceof Mesh || o instanceof LineSegments)) return
         o.geometry.dispose()
         ;(o.material as Material).dispose()
       })

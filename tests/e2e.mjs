@@ -97,7 +97,7 @@ const axe = async (page, name) => {
 }
 const noSideScroll = async (page, name) =>
   // Phones widen the window to fit whatever overflows, so innerWidth would hide the problem.
-  assert.deepEqual(await page.evaluate((w) => document.documentElement.scrollWidth <= w ? [] : [...document.querySelectorAll('main *')]
+  assert.deepEqual(await page.evaluate((w) => document.documentElement.scrollWidth <= w ? [] : [...document.querySelectorAll('body *')]
     .filter((e) => e.getBoundingClientRect().right > w + 0.5).map((e) => `${e.tagName}.${e.className}`).slice(0, 5), page.viewportSize().width), [], `${name} scrolls sideways`)
 
 const tests = {
@@ -225,12 +225,17 @@ const tests = {
       await page.waitForURL(URL_ + (lang === 'es' ? '' : `${lang}/`))
       await page.locator('.bench').waitFor()
       await noSideScroll(page, lang)
+      await page.setViewportSize({ width: 320, height: 700 })
+      await noSideScroll(page, `${lang} at 320 px`)
+      await page.setViewportSize({ width: 360, height: 740 })
     }
     // axe measures fields half hidden under the sticky bars as too small, although they scroll clear.
-    await page.addStyleTag({ content: '.pricebar, .top { position: static !important }' })
+    await page.addStyleTag({ content: '.pricebar, .top, .steps { position: static !important }' })
     for (const step of ['Taller', 'Venta', 'Pieza']) {
       await page.getByRole('button', { name: step, exact: true }).click()
       await noSideScroll(page, step)
+      // Half-faded text has no contrast to measure: let the entrance end.
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((x) => x.effect?.getTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {}))))
       await axe(page, `phone ${step}`)
     }
     await page.getByRole('button', { name: 'Usar tema oscuro' }).click()

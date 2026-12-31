@@ -55,6 +55,7 @@ export const es = {
   power: 'Consumo medio', electricity: 'Electricidad', failure: 'Impresiones fallidas', buffer: 'Margen para imprevistos', bufferHint: 'Multiplica el coste de los fallos',
   supervision: 'Supervisión', supervisionHint: 'Se aplica al 5 % del tiempo', monthly: 'Gastos fijos al mes', monthlyHint: 'Alquiler, programas, seguro…', addMonthly: 'Añadir gasto',
   // Selling
+  marginBy: 'Margen × {0}',
   saleType: 'Tipo de venta', wholesale: 'Mayorista', retail: 'Particular', rush: 'Urgente', custom: 'A medida', multiplier: 'Multiplicador del margen',
   taxRate: 'IVA', packaging: 'Embalaje', shipping: 'Envío', fee: 'Comisión de la plataforma', feeHint: 'Etsy, Amazon… sobre el precio final', feeFixed: 'Comisión fija',
   minimum: 'Pedido mínimo', rounding: 'Redondeo', roundNone: 'Sin redondeo', round99: 'Acabar en ,99', round50: 'De 0,50 en 0,50', round1: 'Sin céntimos', roundHint: 'Siempre hacia arriba',

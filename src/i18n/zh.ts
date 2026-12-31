@@ -50,6 +50,7 @@ export const zh: Messages = {
   printerPrice: '打印机价格', accessories: '配件', payback: '回本周期', months: '个月', dailyUse: '每日使用', maintenance: '维护',
   power: '平均功率', electricity: '电价', failure: '失败率', buffer: '意外余量', bufferHint: '放大失败成本',
   supervision: '看护', supervisionHint: '按打印时间的 5% 计算', monthly: '每月固定支出', monthlyHint: '房租、软件、保险…', addMonthly: '添加支出',
+  marginBy: '利润 × {0}',
   saleType: '销售类型', wholesale: '批发', retail: '零售', rush: '加急', custom: '自定义', multiplier: '利润倍数',
   taxRate: '增值税', packaging: '包装', shipping: '运费', fee: '平台佣金', feeHint: 'Etsy、Amazon… 按最终价格计', feeFixed: '固定佣金',
   minimum: '最低订单', rounding: '取整', roundNone: '不取整', round99: '以 .99 结尾', round50: '按 0.50 取整', round1: '取整数', roundHint: '始终向上',

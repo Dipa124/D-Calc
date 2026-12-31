@@ -12,13 +12,13 @@ export type BandId = 'material' | 'machine' | 'labour' | 'risk' | 'overhead' | '
  * you keep is the only warm red.
  */
 export const BANDS: readonly { id: BandId; color: string }[] = [
-  { id: 'material', color: '#1b3a5c' },
-  { id: 'machine', color: '#2f6291' },
-  { id: 'labour', color: '#5a8dba' },
-  { id: 'risk', color: '#8db3d3' },
-  { id: 'overhead', color: '#bfd5e6' },
-  { id: 'delivery', color: '#e3cfa6' },
-  { id: 'tax', color: '#bd9f68' },
+  { id: 'material', color: '#3563a6' },
+  { id: 'machine', color: '#22a08f' },
+  { id: 'labour', color: '#c8921f' },
+  { id: 'risk', color: '#b04a2c' },
+  { id: 'overhead', color: '#8a68c0' },
+  { id: 'delivery', color: '#5f9650' },
+  { id: 'tax', color: '#7c8896' },
   { id: 'profit', color: '#a3264c' },
 ]
 export const TIERS: readonly TierId[] = ['competitive', 'standard', 'premium', 'luxury']

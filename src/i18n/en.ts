@@ -50,6 +50,7 @@ export const en: Messages = {
   printerPrice: 'Printer price', accessories: 'Accessories', payback: 'Pays for itself in', months: 'months', dailyUse: 'Daily use', maintenance: 'Maintenance',
   power: 'Average power', electricity: 'Electricity', failure: 'Failed prints', buffer: 'Contingency', bufferHint: 'Multiplies the cost of failures',
   supervision: 'Supervision', supervisionHint: 'Applied to 5% of print time', monthly: 'Fixed monthly costs', monthlyHint: 'Rent, software, insurance…', addMonthly: 'Add cost',
+  marginBy: 'Margin × {0}',
   saleType: 'Type of sale', wholesale: 'Wholesale', retail: 'Retail', rush: 'Rush', custom: 'Custom', multiplier: 'Margin multiplier',
   taxRate: 'VAT', packaging: 'Packaging', shipping: 'Shipping', fee: 'Platform fee', feeHint: 'Etsy, Amazon… on the final price', feeFixed: 'Fixed fee',
   minimum: 'Minimum order', rounding: 'Rounding', roundNone: 'No rounding', round99: 'End in .99', round50: 'Steps of 0.50', round1: 'Whole amounts', roundHint: 'Always upwards',
