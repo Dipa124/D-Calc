@@ -2,7 +2,7 @@ import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { patchProject } from '../lib/store'
 import { BANDS, TIERS, type BandId, type Project, type Quote, type TierQuote } from '../lib/types'
 import { AnimatedMoney } from '../ui/AnimatedMoney'
-import { Choice } from '../ui/fields'
+import { Choice, NumberField } from '../ui/fields'
 import { useI18n } from '../ui/i18n-context'
 
 const R = 172
@@ -62,6 +62,10 @@ export function Ticket({ project, quote, tier, band, onBand, onPick, children }:
         className="tiers" legend={t('tier')} value={project.selectedTier}
         onChange={(selectedTier) => patchProject({ selectedTier })}
         options={TIERS.map((id, i) => ({ value: id, label: t(id), detail: money(quote.tiers[i]!.price) }))}
+      />
+      <NumberField
+        className="own" label={t('ownLabel')} unit={project.currency} step={0.5} value={tier.price}
+        onChange={(ownPrice) => patchProject({ ownPrice, selectedTier: 'own' })}
       />
       <dl aria-label={t('whereItGoes')} onPointerLeave={() => onBand(-1)}>
         {BANDS.map((b, i) => (

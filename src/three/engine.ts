@@ -37,7 +37,7 @@ function disposeTree(root: Group) {
 
 // ─── Icons: one WebGL context draws them all and copies each to its canvas ───
 const SIZE = 256
-interface Slot { canvas: HTMLCanvasElement; pen: CanvasRenderingContext2D; toy: Toy; t: number; energy: number; hold: boolean; seen: boolean; dirty: boolean }
+interface Slot { canvas: HTMLCanvasElement; pen: CanvasRenderingContext2D; toy: Toy; t: number; energy: number; seen: boolean; dirty: boolean }
 let shop: ReturnType<typeof studio> | undefined
 let warm: Promise<unknown> | true | undefined
 const lens = new PerspectiveCamera(30, 1, 0.1, 20)
@@ -69,7 +69,7 @@ function draw(now: number) {
     const live = !still() && s.energy > 0
     if (!s.seen || (!live && !s.dirty)) continue
     if (live) {
-      s.energy = s.hold ? 1 : Math.max(0, s.energy - dt * 0.8)
+      s.energy = Math.max(0, s.energy - dt * 0.8)
       s.t += dt * Math.min(1, s.energy)
       s.toy.tick(s.t)
       again = true
@@ -112,7 +112,7 @@ export function mountIcon(canvas: HTMLCanvasElement, what: ToyName | Float32Arra
     toy = makeModel(g, color)
     toy.tick(0)
   }
-  const slot: Slot = { canvas, pen: canvas.getContext('2d')!, toy, t: 0, energy: 0, hold: false, seen: false, dirty: true }
+  const slot: Slot = { canvas, pen: canvas.getContext('2d')!, toy, t: 0, energy: 0, seen: false, dirty: true }
   slots.set(canvas, slot)
   seen.observe(canvas)
   if (!warm) {
@@ -123,7 +123,8 @@ export function mountIcon(canvas: HTMLCanvasElement, what: ToyName | Float32Arra
   }
   return {
     poke() { slot.energy = Math.max(slot.energy, 1.2); wake() },
-    hold(on: boolean) { slot.hold = on; if (on) slot.energy = 1; wake() },
+    /** A few seconds of motion, then rest: nothing spins for ever. */
+    hold(on: boolean) { slot.energy = on ? 4 : Math.min(slot.energy, 1); wake() },
     dispose() { seen.unobserve(canvas); slots.delete(canvas); disposeTree(toy.group) },
   }
 }

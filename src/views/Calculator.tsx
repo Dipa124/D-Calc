@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Key } from '../i18n'
-import { quote as price } from '../lib/core'
+import { chosen, quote as price } from '../lib/core'
 import { openModel } from '../lib/open-model'
 import { clientQuote, encodeQuote } from '../lib/share'
 import { getState, newId, newProject, patchPiece, patchProject, saveProject, setState, useStore } from '../lib/store'
-import { BANDS, FILAMENTS, FILAMENT_IDS, TIERS, type BandId, type ModelInfo, type SubPiece } from '../lib/types'
+import { BANDS, FILAMENTS, FILAMENT_IDS, type BandId, type ModelInfo, type SubPiece } from '../lib/types'
 import { Icon3D } from '../three/Icon3D'
 import type { ToyName } from '../three/objects'
 import { TextField } from '../ui/fields'
@@ -35,7 +35,7 @@ export function Calculator() {
   const active = useStore((s) => s.activePiece)
   const printers = useStore((s) => s.printers)
   const quote = useMemo(() => price(project), [project])
-  const tier = quote.tiers[TIERS.indexOf(project.selectedTier)]!
+  const tier = chosen(project, quote)
   const piece = project.subPieces.find((p) => p.id === active) ?? project.subPieces[0]!
   const [busy, setBusy] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -100,7 +100,8 @@ export function Calculator() {
     flushSync(() => setStep(WHERE[id]))
     const tile = document.querySelector<HTMLElement>(`.work [data-band='${id}']`)
     tile?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    tile?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
+    const field = tile?.querySelector<HTMLElement>('input, select') ?? tile?.querySelector<HTMLElement>('button')
+    field?.focus({ preventScroll: true })
   }
   const lit = BANDS[band]?.id
   const bed = bedOf(project.params.printerProfileId, printers)

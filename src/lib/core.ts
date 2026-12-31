@@ -49,6 +49,8 @@ export function quote(project: Project): Quote {
   return result
 }
 
+export const chosen = (project: Project, q: Quote) => q.tiers.find((t) => t.tier === project.selectedTier) ?? q.tiers[1]!
+
 export function analyze(kind: FileKind, bytes: Uint8Array): { analysis: Analysis; positions: Float32Array | null } {
   const analysis = receive<Analysis>(core.analyze(kind, send(bytes), bytes.length))
   const n = core.positions_len()

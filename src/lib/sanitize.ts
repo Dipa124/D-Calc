@@ -106,7 +106,8 @@ export function sanitizeProject(v: unknown): Project {
     name: text(o.name),
     saleType: oneOf(o.saleType, SALE_TYPES, 'retail'),
     customMultiplier: num(o.customMultiplier, 1.4, 0, 100),
-    selectedTier: oneOf(o.selectedTier, TIERS, 'standard'),
+    selectedTier: oneOf(o.selectedTier, [...TIERS, 'own'], 'standard'),
+    ownPrice: typeof o.ownPrice === 'number' ? num(o.ownPrice) : null,
     subPieces: subPieces.length ? subPieces : [sanitizePiece({})],
     params: sanitizeParams(o.params),
     currency: currencyOf(o.currency),
@@ -121,7 +122,7 @@ export const sanitizeSaved = (v: unknown): SavedProject => {
 export const sanitizeSale = (v: unknown): Sale => {
   const o = obj(v)
   return {
-    id: id(o.id), projectName: text(o.projectName), tier: oneOf(o.tier, TIERS, 'standard'),
+    id: id(o.id), projectName: text(o.projectName), tier: oneOf(o.tier, [...TIERS, 'own'], 'standard'),
     currency: currencyOf(o.currency), price: num(o.price), profit: num(o.profit, 0, -MAX), soldAt: date(o.soldAt),
   }
 }

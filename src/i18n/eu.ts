@@ -23,6 +23,7 @@ export const eu: Messages = {
   details: 'Lanaren datuak',
   material: 'Materiala', machine: 'Makina eta argindarra', labour: 'Eskulana', risk: 'Hutsegiteak',
   overhead: 'Gastu finkoak eta gehigarriak', delivery: 'Bidalketa eta komisioak', profit: 'Irabazia', tax: 'Zergak',
+  own: 'Zure prezioa', ownLabel: 'Edo idatzi zein preziotan saldu nahi duzun',
   price: 'Salmenta-prezioa', breakEven: 'Kostua estalita {0}tik aurrera', keepOf: 'Zergarik gabeko {1} bakoitzetik {0} geratzen zaizu',
   loss: 'Prezio honetan zuk ordaintzen duzu lan egiteagatik: {0} galtzen duzu',
   whereItGoes: 'Nora doan prezioa', 

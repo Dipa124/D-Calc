@@ -81,6 +81,8 @@ pub struct Request {
     pub params: Params,
     pub sale_type: String,
     pub custom_multiplier: f64,
+    /// A price typed by hand, quoted as one more tier.
+    pub own_price: Option<f64>,
     /// Decimals of the currency (2 for euro, 0 for yen).
     pub decimals: u32,
 }
@@ -284,14 +286,8 @@ pub fn quote(req: &Request) -> Quote {
     };
 
     let mult = multiplier(&req.sale_type, req.custom_multiplier);
-    let tiers = TIERS
-        .iter()
-        .map(|&(tier, base)| {
-            let markup = base * mult;
-            let wanted = if empty { 0.0 } else {
-                price_for(goods * markup).max(nn(p.minimum_order_price))
-            };
-            let price = round_to(pretty(wanted, &p.price_rounding), d);
+    let settle = |tier: &'static str, markup: f64, price: f64| {
+            let price = round_to(price, d);
             let tax_amount = round_to(price - price / (1.0 + tax), d);
             let net = round_to(price - tax_amount, d);
             let commission = if empty { 0.0 } else { price * fee + fixed };
@@ -322,8 +318,23 @@ pub fn quote(req: &Request) -> Quote {
                 },
                 line_nets: allocate(net - shipping_net, &weights, d),
             }
+    };
+    let mut tiers: Vec<Tier> = TIERS
+        .iter()
+        .map(|&(tier, base)| {
+            let markup = base * mult;
+            let wanted = if empty { 0.0 } else {
+                price_for(goods * markup).max(nn(p.minimum_order_price))
+            };
+            settle(tier, markup, pretty(wanted, &p.price_rounding))
         })
         .collect();
+    if let Some(own) = req.own_price {
+        // Taken as typed: no rounding rule and no minimum order.
+        let mut t = settle("own", 0.0, if empty { 0.0 } else { nn(own) });
+        t.markup = if goods > 0.0 { t.profit / goods } else { 0.0 };
+        tiers.push(t);
+    }
 
     let weight = req.sub_pieces.iter().zip(&pieces).map(|(s, c)| nn(s.print_weight) * c.quantity).sum();
     let hours = req
@@ -358,6 +369,7 @@ mod tests {
             },
             sale_type: "retail".into(),
             custom_multiplier: 1.4,
+            own_price: None,
             decimals: 2,
         }
     }
@@ -401,6 +413,18 @@ mod tests {
         assert!((quote(&r).tiers[1].profit - without).abs() < 0.02);
     }
     #[test]
+    fn own_price_is_taken_as_typed() {
+        let mut r = req();
+        r.params.price_rounding = "0.99".into();
+        r.own_price = Some(2.0);
+        let q = quote(&r);
+        let t = &q.tiers[4];
+        close(t.price, 2.0);
+        assert!(t.profit < 0.0);
+        r.own_price = Some(q.break_even);
+        assert!(quote(&r).tiers[4].profit.abs() < 0.01);
+    }
+    #[test]
     fn pretty_prices_never_go_down() {
         close(pretty(10.995, "0.99"), 11.99);
         close(pretty(10.99, "0.99"), 10.99);
@@ -441,11 +465,11 @@ mod tests {
     prop_compose! {
         fn any_req()(pieces in prop::collection::vec(any_piece(), 0..5), printer in 0.0..5000.0f64,
                      fail in 0.0..100.0f64, tax in 0.0..30.0f64, fee in 0.0..30.0f64, fixed in 0.0..5.0f64,
-                     ship in 0.0..40.0f64, min in 0.0..50.0f64, decimals in prop::sample::select(vec![0u32, 2]),
+                     ship in 0.0..40.0f64, own in prop::option::of(0.0..900.0f64), min in 0.0..50.0f64, decimals in prop::sample::select(vec![0u32, 2]),
                      rounding in prop::sample::select(vec!["none", "0.99", "0.50", "1.00"])) -> Request {
             // Fractional pretty prices make no sense without decimals; the UI hides them.
             let rounding = if decimals == 0 { "none" } else { rounding };
-            Request { sub_pieces: pieces, decimals, params: Params { printer_cost: printer, failure_rate: fail,
+            Request { sub_pieces: pieces, decimals, own_price: own, params: Params { printer_cost: printer, failure_rate: fail,
                 tax_rate: tax, commission_percentage: fee, commission_fixed: fixed,
                 shipping_cost_per_project: ship, minimum_order_price: min,
                 price_rounding: rounding.into(), ..Default::default() }, ..Default::default() }
@@ -467,11 +491,11 @@ mod tests {
         fn never_sells_below_break_even(r in any_req()) {
             let q = quote(&r);
             let step = if r.decimals == 0 { 0.51 } else { 0.0051 };
-            for t in &q.tiers {
+            for t in q.tiers.iter().take(4) {
                 prop_assert!(t.price >= q.break_even - step);
                 prop_assert!(t.profit >= -2.0 * step, "profit {}", t.profit);
             }
-            prop_assert!(q.tiers.windows(2).all(|w| w[1].price >= w[0].price));
+            prop_assert!(q.tiers[..4].windows(2).all(|w| w[1].price >= w[0].price));
         }
     }
 }

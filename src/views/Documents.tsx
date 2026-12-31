@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { translator } from '../i18n'
-import { quote as price } from '../lib/core'
+import { chosen, quote as price } from '../lib/core'
 import { formatMoney } from '../lib/currency'
 import { decodeQuote, type ClientQuote } from '../lib/share'
 import { useStore } from '../lib/store'
-import { BANDS, TIERS, type PieceCost } from '../lib/types'
+import { BANDS, type PieceCost } from '../lib/types'
 import { Icon3D } from '../three/Icon3D'
 import { useI18n } from '../ui/i18n-context'
 import { toast } from '../ui/toast'
@@ -72,7 +72,7 @@ export function CostSheet() {
   const { t, money, number } = useI18n()
   const project = useStore((s) => s.project)
   const quote = useMemo(() => price(project), [project])
-  const tier = quote.tiers[TIERS.indexOf(project.selectedTier)]!
+  const tier = chosen(project, quote)
   const rows: [string, (c: PieceCost) => number][] = [
     [t('material'), (c) => c.material], [t('depreciation'), (c) => c.depreciation], [t('light'), (c) => c.electricity],
     [t('supervision'), (c) => c.supervision], [t('postProcess'), (c) => c.postProcess], [t('risk'), (c) => c.risk],

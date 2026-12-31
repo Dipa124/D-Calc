@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc e78626295a2bde9284e2ef3a3d907010347bd239634fd4290468764eb29a08a6 # shrinks to r = Request { sub_pieces: [Piece { id: "", filament_cost_per_kg: 0.0, print_weight: 0.0, waste_percentage: 5.0, print_time_hours: 0.0, print_time_minutes: 0.0, quantity: 1.0, post_processes: [PostProcess { time_minutes: 30.0, rate_per_hour: 0.0 }], design_time_minutes: 60.0, design_hourly_rate: 0.0, extra_expenses: [Expense { price: 379.17970331486964 }] }], params: Params { printer_cost: 0.0, power_consumption_watts: 0.0, electricity_cost_per_kwh: 0.0, failure_rate: 0.0, supervision_cost_per_hour: 0.0, tax_rate: 0.0, packaging_cost_per_project: 0.0, shipping_cost_per_project: 0.0, daily_usage_hours: 0.0, amortization_months: 0.0, monthly_maintenance_cost: 0.0, additional_initial_cost: 0.0, buffer_factor: 0.0, commission_percentage: 0.0, commission_fixed: 0.0, price_rounding: "none", minimum_order_price: 0.0, extra_expenses: [], monthly_expenses: [] }, sale_type: "", custom_multiplier: 0.0, own_price: Some(0.0), decimals: 0 }

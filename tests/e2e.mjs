@@ -81,6 +81,10 @@ const tests = {
     await page.waitForTimeout(400)
     await page.reload()
     assert.equal(await price(page), kept)
+    await page.getByLabel(/precio al que quieres vender/).fill('2')
+    await page.getByText(/pierdes/).waitFor()
+    assert.match(await price(page), /^2,00\s€/)
+    await shoot(page, 'loss', 900)
     await axe(page, 'calculator')
     assert.deepEqual(problems, [])
   },

@@ -1,7 +1,7 @@
 import type { CurrencyCode } from './currency'
 
 export type Locale = 'es' | 'en' | 'eu' | 'zh'
-export type TierId = 'competitive' | 'standard' | 'premium' | 'luxury'
+export type TierId = 'competitive' | 'standard' | 'premium' | 'luxury' | 'own'
 export type SaleType = 'wholesale' | 'retail' | 'custom' | 'rush'
 export type Rounding = 'none' | '0.99' | '0.50' | '1.00'
 export type BandId = 'material' | 'machine' | 'labour' | 'risk' | 'overhead' | 'delivery' | 'profit' | 'tax'
@@ -94,6 +94,8 @@ export interface Project {
   saleType: SaleType
   customMultiplier: number
   selectedTier: TierId
+  /** Typed by hand; used when the tier is 'own'. */
+  ownPrice: number | null
   subPieces: SubPiece[]
   params: ProjectParams
   currency: CurrencyCode

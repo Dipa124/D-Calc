@@ -24,6 +24,7 @@ export const es = {
   material: 'Material', machine: 'Máquina y luz', labour: 'Mano de obra', risk: 'Fallos',
   overhead: 'Gastos fijos y extras', delivery: 'Envío y comisiones', profit: 'Beneficio', tax: 'Impuestos',
   // Stage
+  own: 'Tu precio', ownLabel: 'O escribe el precio al que quieres vender',
   price: 'Precio de venta', breakEven: 'Coste cubierto desde {0}', keepOf: 'Te quedan {0} de cada {1} sin impuestos',
   loss: 'A este precio pagas tú por trabajar: pierdes {0}',
   whereItGoes: 'A dónde va el precio', 

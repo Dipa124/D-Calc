@@ -7,6 +7,7 @@ Calculadora de precios para impresión 3D. Pruébala en **https://dipa124.github
 Abre un STL, 3MF o G-code, o escribe el peso y el tiempo, y D-Calc te dice cuánto cobrar. Cuenta el material, la máquina, la luz, tu tiempo, los fallos, los gastos fijos, el envío, las comisiones y los impuestos.
 
 - **Sin cuenta ni servidor.** Los trabajos se guardan en tu navegador; puedes descargar y restaurar una copia.
+- **Tu precio.** Escribe a cuánto quieres vender y te dice lo que ganas, o lo que pierdes.
 - **Presupuesto para el cliente** en un enlace que no lleva tus costes ni tu margen.
 - **Funciona sin conexión** después de la primera visita.
 - **Cuatro idiomas**: español, inglés, euskera y chino. Tema claro y oscuro.

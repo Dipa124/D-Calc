@@ -184,6 +184,9 @@ input[type='color']::-webkit-color-swatch { border: 0; border-radius: 6px; }
 .face .sub { color: var(--accent); }
 .note { text-align: center; color: var(--soft); font-size: 0.95rem; }
 .note.bad { color: var(--danger); font-weight: 600; }
+.own { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: center; }
+.own label { margin: 0; font-weight: 450; }
+.own .well { height: 44px; }
 .tiers .options { grid-template-columns: repeat(4, 1fr); }
 .tiers .options span { padding-inline: 2px; }
 .ticket dl > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--hair); transition: background-color 0.15s; }
