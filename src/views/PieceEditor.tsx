@@ -40,14 +40,13 @@ export function PieceEditor({ pieces, piece, busy, onOpen, bed, lit }: {
 
   return (
     <>
-      <div className="pieces" role="group" aria-label={t('pieces')}>
+      {pieces.length > 1 && <div className="pieces" role="group" aria-label={t('pieces')}>
         {pieces.map((p, i) => (
           <button key={p.id} type="button" aria-pressed={p.id === piece.id} onClick={() => setState({ activePiece: p.id })}>
             <i style={{ background: p.color }} />{name(p, i)}{p.quantity > 1 && <em>×{p.quantity}</em>}
           </button>
         ))}
-        <button type="button" className="new" onClick={() => addPiece()}><Icon name="plus" />{t('addPiece')}</button>
-      </div>
+      </div>}
 
       {piece.model ? (
         <section className="model">
@@ -101,6 +100,11 @@ export function PieceEditor({ pieces, piece, busy, onOpen, bed, lit }: {
           <div className="grid">
             <NumberField label={t('hours')} unit="h" value={piece.printTimeHours} onChange={(printTimeHours) => set({ printTimeHours })} />
             <NumberField label={t('minutes')} unit="min" integer max={59} step={5} value={piece.printTimeMinutes} onChange={(printTimeMinutes) => set({ printTimeMinutes })} />
+          </div>
+        </Tile>
+        <Tile title={t('job1')}>
+          <div className="grid">
+            <TextField className="wide" label={t('name')} value={piece.name} placeholder={t('piece', pieces.indexOf(piece) + 1)} onChange={(v) => set({ name: v })} />
             <NumberField label={t('quantity')} integer min={1} max={1e5} value={piece.quantity} onChange={(quantity) => set({ quantity })} />
             <div className="field">
               <label htmlFor="piece-color">{t('color')}</label>
@@ -108,7 +112,7 @@ export function PieceEditor({ pieces, piece, busy, onOpen, bed, lit }: {
             </div>
           </div>
         </Tile>
-        <Tile tone="labour" title={t('postProcess')} lit={lit === 'labour'}>
+        <Tile tone="labour" title={t('postProcess')} hint={t('postHint')} fold filled={piece.postProcesses.length > 0} lit={lit === 'labour'}>
           {piece.postProcesses.map((s) => (
             <div key={s.id} className="row step">
               <TextField label={t('step')} value={s.name} onChange={(v) => setStep(s.id, { name: v })} />
@@ -121,22 +125,22 @@ export function PieceEditor({ pieces, piece, busy, onOpen, bed, lit }: {
             postProcesses: [...piece.postProcesses, { id: newId(), name: piece.postProcesses.length ? '' : t('support'), timeMinutes: 10, ratePerHour: 15 }],
           })}><Icon name="plus" />{t('addStep')}</button>
         </Tile>
-        <Tile tone="labour" title={t('design')} hint={t('designHint')} lit={lit === 'labour'}>
+        <Tile tone="labour" title={t('design')} hint={t('designHint')} fold filled={piece.designTimeMinutes > 0} lit={lit === 'labour'}>
           <div className="grid">
             <NumberField label={t('designTime')} unit="min" step={15} value={piece.designTimeMinutes} onChange={(designTimeMinutes) => set({ designTimeMinutes })} />
             <NumberField label={t('rate')} unit={`${currency}/h`} value={piece.designHourlyRate} onChange={(designHourlyRate) => set({ designHourlyRate })} />
           </div>
         </Tile>
-        <Tile tone="overhead" title={t('extras')} hint={t('extrasHint')} lit={lit === 'overhead'}>
+        <Tile tone="overhead" title={t('extras')} hint={t('extrasHint')} fold filled={piece.extraExpenses.length > 0} lit={lit === 'overhead'}>
           <ExpenseList addLabel={t('addExtra')} items={piece.extraExpenses} onChange={(extraExpenses) => set({ extraExpenses })} />
         </Tile>
       </div>
 
-      <div className="rename">
-        <TextField label={t('name')} value={piece.name} placeholder={t('piece', pieces.indexOf(piece) + 1)} onChange={(v) => set({ name: v })} />
-        <button type="button" className="button line" onClick={() => addPiece(piece)}>{t('duplicate')}</button>
+      <div className="actions more">
+        <button type="button" className="button line" onClick={() => addPiece()}><Icon name="plus" />{t('addPiece')}</button>
+        <button type="button" className="quiet" onClick={() => addPiece(piece)}>{t('duplicate')}</button>
         {pieces.length > 1 && (
-          <button type="button" className="button line" onClick={() => undoable(t('pieceRemoved'), ['project', 'activePiece'], () => removePiece(piece.id))}>{t('removePiece')}</button>
+          <button type="button" className="quiet" onClick={() => undoable(t('pieceRemoved'), ['project', 'activePiece'], () => removePiece(piece.id))}>{t('removePiece')}</button>
         )}
       </div>
     </>

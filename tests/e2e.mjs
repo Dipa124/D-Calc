@@ -10,7 +10,7 @@ import { chromium } from 'playwright'
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
 const server = createServer(async (req, res) => {
-  const path = normalize(new URL(req.url, 'http://x').pathname.replace(/^\/D-Calc\/?/, '') || 'index.html')
+  const path = normalize(new URL(req.url, 'http://x').pathname.replace(/^\/D-Calc\/?/, '').replace(/(^|\/)$/, '$1index.html'))
   try {
     const body = await readFile(join('dist', path))
     res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body)
@@ -125,7 +125,7 @@ const tests = {
     await page.reload()
     assert.equal(await price(page), kept)
     await page.getByLabel(/precio al que quieres vender/).fill('2')
-    await page.getByText(/pierdes/).waitFor()
+    await page.locator('.note.bad').waitFor()
     assert.match(await price(page), /^2,00\s€/)
     await shoot(page, 'loss', 900)
     // Scrolled halfway, the fixed header covers part of a field, as on any page.
@@ -222,6 +222,8 @@ const tests = {
     await shoot(page, 'phone', 4000)
     for (const lang of ['en', 'eu', 'zh', 'es']) {
       await page.locator('.prefs select').nth(1).selectOption(lang)
+      await page.waitForURL(URL_ + (lang === 'es' ? '' : `${lang}/`))
+      await page.locator('.bench').waitFor()
       await noSideScroll(page, lang)
     }
     // axe measures fields half hidden under the sticky bars as too small, although they scroll clear.
@@ -247,6 +249,41 @@ const tests = {
       await noSideScroll(page, h)
     }
     assert.deepEqual(problems, [])
+  },
+  async 'search engines find a page per language'() {
+    // Google's crawler asks in English and runs no earlier visit: each address must keep its own language.
+    const heads = []
+    for (const [lang, title] of [['es', '¿Cuánto cobrar por una impresión 3D?'], ['en', 'How much should you charge for a 3D print?'], ['eu', 'Zenbat kobratu 3D inprimaketa bategatik?'], ['zh', '3D 打印该收多少钱？']]) {
+      const { page, context, problems } = await open({ locale: 'en-US' }, lang === 'es' ? '' : `${lang}/`)
+      assert.equal(await page.locator('h1').innerText().then((s) => s.replace(/\s+/g, ' ')), title)
+      const head = await page.evaluate(() => ({
+        lang: document.documentElement.lang, title: document.title, canonical: document.querySelector('[rel=canonical]').href,
+        alternates: [...document.querySelectorAll('link[hreflang]')].map((l) => `${l.hreflang} ${l.href}`),
+        app: JSON.parse(document.querySelector('[type="application/ld+json"]').text)['@type'],
+      }))
+      assert.equal(head.lang, lang)
+      assert.equal(head.canonical, `https://dipa124.github.io/D-Calc/${lang === 'es' ? '' : `${lang}/`}`)
+      assert.equal(head.alternates.length, 5)
+      assert.equal(head.app, 'WebApplication')
+      heads.push(head)
+      const raw = await (await page.request.get(page.url())).text()
+      assert.ok(raw.includes(title) && raw.includes('class="faq"'), 'readable without running scripts')
+      assert.ok(!/<!--(head|shell|guide)-->/.test(raw))
+      assert.match(await page.locator('.guide .grand').innerText(), /5[.,]09/)
+      await axe(page, `${lang} page`)
+      assert.deepEqual(problems, [])
+      await context.close()
+    }
+    assert.equal(new Set(heads.map((h) => h.title)).size, 4)
+    // Whoever chose a language before keeps it at the bare address.
+    const { page } = await open({}, 'en/')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.waitForTimeout(400)
+    await page.goto(URL_)
+    await page.waitForURL(`${URL_}en/`)
+    await page.getByRole('link', { name: 'Español' }).click()
+    await page.getByRole('button', { name: 'Guardar', exact: true }).waitFor()
+    assert.equal(page.url(), URL_)
   },
   async 'opens without a connection'() {
     const { page, context } = await open()

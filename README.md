@@ -20,6 +20,7 @@ Abre un STL, 3MF o G-code, o escribe el peso y el tiempo, y D-Calc te dice cuán
 |---|---|---|
 | Cálculo de precios y lectura de archivos | `core/` | Rust compilado a WebAssembly |
 | Interfaz | `src/` | React, TypeScript y CSS propio |
+| Páginas para buscadores, una por idioma | `src/seo/pages.ts` | HTML escrito al compilar |
 | La pieza en 3D | `src/three/` | three.js, cargado aparte cuando el navegador está libre |
 
 El 3D solo dibuja mientras algo se mueve. Sin WebGL, la calculadora funciona igual.

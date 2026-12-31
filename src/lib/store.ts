@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { detectLocale } from '../i18n'
+import { FIXED, PAGE } from './page'
 import {
   isObject, list, newId, oneOf, sanitizePiece, sanitizePrinter, sanitizeProject, sanitizeSale, sanitizeSaved, text,
 } from './sanitize'
@@ -30,7 +30,7 @@ export function sanitizeState(v: unknown): State {
     sales: list(o.sales, 5000, sanitizeSale),
     printers: list(o.printers, 100, sanitizePrinter),
     maker: text(o.maker),
-    locale: oneOf(o.locale, LOCALES, detectLocale()),
+    locale: FIXED ? PAGE : oneOf(o.locale, LOCALES, PAGE),
     theme: oneOf(o.theme, ['light', 'dark'], 'light'),
   }
 }
@@ -40,6 +40,16 @@ function read(): State {
     return sanitizeState(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
   } catch {
     return sanitizeState(null)
+  }
+}
+
+/** The language chosen on an earlier visit, if any. */
+export function chosenLocale(): Locale | null {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null')?.locale
+    return LOCALES.find((l) => l === saved) ?? null
+  } catch {
+    return null
   }
 }
 

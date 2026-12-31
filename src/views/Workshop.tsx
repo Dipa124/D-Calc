@@ -33,7 +33,7 @@ export function WorkshopForm({ params, lit }: { params: ProjectParams; lit: Band
   })
   return (
     <div className="tiles">
-      <Tile tone="machine" title={t('machineTile')} lit={lit === 'machine'}>
+      <Tile tone="machine" title={t('printer')} lit={lit === 'machine'}>
         <div className="grid">
           <SelectField className="wide" label={t('printer')} value={known ? params.printerProfileId : 'custom'} onChange={(id) => {
             const p = find(id, mine)
@@ -53,9 +53,6 @@ export function WorkshopForm({ params, lit }: { params: ProjectParams; lit: Band
           )}
           <NumberField label={t('printerPrice')} unit={currency} step={10} {...field('printerCost')} />
           <NumberField label={t('accessories')} unit={currency} step={10} {...field('additionalInitialCost')} />
-          <NumberField label={t('payback')} unit={t('months')} integer min={1} max={600} {...field('amortizationMonths')} />
-          <NumberField label={t('dailyUse')} unit="h" min={0.1} max={24} {...field('dailyUsageHours')} />
-          <NumberField label={t('maintenance')} hint={t('monthlyUnit')} unit={currency} {...field('monthlyMaintenanceCost')} />
         </div>
         <div className="actions">
           {own ? (
@@ -76,11 +73,18 @@ export function WorkshopForm({ params, lit }: { params: ProjectParams; lit: Band
           )}
         </div>
       </Tile>
+      <Tile tone="machine" title={t('machineTile')} lit={lit === 'machine'}>
+        <div className="grid three">
+          <NumberField label={t('payback')} unit={t('months')} integer min={1} max={600} {...field('amortizationMonths')} />
+          <NumberField label={t('dailyUse')} unit="h" min={0.1} max={24} {...field('dailyUsageHours')} />
+          <NumberField label={t('maintenance')} hint={t('monthlyUnit')} unit={currency} {...field('monthlyMaintenanceCost')} />
+        </div>
+      </Tile>
       <Tile tone="machine" title={t('powerTile')} lit={lit === 'machine'}>
-        <div className="grid">
+        <div className="grid three">
           <NumberField label={t('power')} unit="W" step={10} {...field('powerConsumptionWatts')} />
           <NumberField label={t('electricity')} unit={`${currency}/kWh`} step={0.01} {...field('electricityCostPerKWh')} />
-          <NumberField className="wide" label={t('supervision')} hint={t('supervisionHint')} unit={`${currency}/h`} {...field('supervisionCostPerHour')} />
+          <NumberField label={t('supervision')} hint={t('supervisionHint')} unit={`${currency}/h`} {...field('supervisionCostPerHour')} />
         </div>
       </Tile>
       <Tile tone="risk" title={t('failure')} hint={t('failHint')} lit={lit === 'risk'}>
@@ -89,7 +93,7 @@ export function WorkshopForm({ params, lit }: { params: ProjectParams; lit: Band
           <NumberField label={t('buffer')} hint={t('bufferHint')} unit="×" min={1} max={10} step={0.1} {...field('bufferFactor')} />
         </div>
       </Tile>
-      <Tile tone="overhead" title={t('monthly')} hint={t('monthlyHint')} lit={lit === 'overhead'}>
+      <Tile tone="overhead" title={t('monthly')} hint={t('monthlyHint')} fold filled={params.monthlyExpenses.length > 0} lit={lit === 'overhead'}>
         <ExpenseList addLabel={t('addMonthly')} items={params.monthlyExpenses} onChange={(monthlyExpenses) => patchParams({ monthlyExpenses })} />
       </Tile>
     </div>
@@ -119,6 +123,11 @@ export function SellingForm({ project, lit }: { project: Project; lit: BandId | 
           )}
         </div>
       </Tile>
+      <Tile tone="tax" title={t('tax')} lit={lit === 'tax'}>
+        <div className="grid">
+          <NumberField label={t('taxRate')} unit="%" max={100} value={params.taxRate} onChange={(taxRate) => patchParams({ taxRate })} />
+        </div>
+      </Tile>
       <Tile tone="delivery" title={t('shipping')} lit={lit === 'delivery'}>
         <div className="grid">
           <NumberField label={t('packaging')} unit={currency} step={0.1} value={params.packagingCostPerProject} onChange={(packagingCostPerProject) => patchParams({ packagingCostPerProject })} />
@@ -131,13 +140,10 @@ export function SellingForm({ project, lit }: { project: Project; lit: BandId | 
           <NumberField label={t('feeFixed')} unit={currency} step={0.1} value={params.commissionFixed} onChange={(commissionFixed) => patchParams({ commissionFixed })} />
         </div>
       </Tile>
-      <Tile tone="tax" title={t('tax')} lit={lit === 'tax'}>
-        <div className="grid">
-          <NumberField label={t('taxRate')} unit="%" max={100} value={params.taxRate} onChange={(taxRate) => patchParams({ taxRate })} />
-          <TextField className="wide" label={t('maker')} hint={t('makerHint')} value={maker} onChange={(v) => setState({ maker: v })} />
-        </div>
+      <Tile title={t('quoteTitle')}>
+        <TextField label={t('maker')} hint={t('makerHint')} value={maker} onChange={(v) => setState({ maker: v })} />
       </Tile>
-      <Tile tone="overhead" title={t('jobExtras')} lit={lit === 'overhead'}>
+      <Tile tone="overhead" title={t('jobExtras')} hint={t('jobExtrasHint')} fold filled={params.extraExpenses.length > 0} lit={lit === 'overhead'}>
         <ExpenseList addLabel={t('addExtra')} items={params.extraExpenses} onChange={(extraExpenses) => patchParams({ extraExpenses })} />
       </Tile>
     </div>

@@ -7,7 +7,6 @@ import { clientQuote, encodeQuote } from '../lib/share'
 import { getState, newId, newProject, patchPiece, patchProject, saveProject, setState, useStore } from '../lib/store'
 import { BANDS, familyOf, FILAMENTS, type BandId, type ModelInfo, type SubPiece } from '../lib/types'
 import { TextField } from '../ui/fields'
-import { BandsContext } from '../ui/Tile'
 import { useI18n } from '../ui/i18n-context'
 import { toast, undoable } from '../ui/toast'
 import { fromGeometry, PieceEditor, toTime } from './PieceEditor'
@@ -103,6 +102,7 @@ export function Calculator() {
   const pick = (id: BandId) => {
     flushSync(() => setStep(WHERE[id]))
     const tile = document.querySelector<HTMLElement>(`.work [data-band='${id}']`)
+    if (tile instanceof HTMLDetailsElement) tile.open = true
     tile?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     const field = tile?.querySelector<HTMLElement>('input, select') ?? tile?.querySelector<HTMLElement>('button')
     field?.focus({ preventScroll: true })
@@ -110,7 +110,6 @@ export function Calculator() {
   const lit = BANDS[band]?.id
   const bed = bedOf(project.params.printerProfileId, printers)
   return (
-    <BandsContext value={tier.bands}>
     <main>
       <input ref={input} type="file" hidden accept=".stl,.3mf,.gcode,.gco,.g" onChange={(e) => {
         const file = e.target.files?.[0]
@@ -124,9 +123,9 @@ export function Calculator() {
             <p>{t('heroText')}</p>
           </div>
           <div className="job">
-            <TextField label={t('projectName')} value={project.name} placeholder={t('untitled')} onChange={(name) => patchProject({ name })} />
-            <button type="button" className="button line" onClick={() => { saveProject(tier.price); toast(t('saved')) }}>{t('save')}</button>
+            <TextField className="title" label={t('projectName')} value={project.name} placeholder={t('untitled')} onChange={(name) => patchProject({ name })} />
             <button type="button" className="quiet" onClick={() => undoable(t('newDone'), ['project', 'activePiece'], newProject)}>{t('newProject')}</button>
+            <button type="button" className="button line" onClick={() => { saveProject(tier.price); toast(t('saved')) }}>{t('save')}</button>
           </div>
           <div className="steps" role="group" aria-label={t('details')}>
             {STEPS.map(([id, label]) => (
@@ -161,6 +160,5 @@ export function Calculator() {
       </a>
       {dragging && <div className="dropping"><p>{t('dropNow')}</p></div>}
     </main>
-    </BandsContext>
   )
 }

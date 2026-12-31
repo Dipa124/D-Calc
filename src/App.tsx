@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { LOCALE_NAMES, type Key } from './i18n'
 import { CURRENCIES, type CurrencyCode } from './lib/currency'
+import { FIXED, goTo } from './lib/page'
 import { patchProject, setState, useStore, whenSaveFails } from './lib/store'
 import type { Locale } from './lib/types'
 import { useI18n } from './ui/i18n-context'
@@ -26,6 +27,8 @@ export function App() {
 
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => { document.documentElement.lang = locale }, [locale])
+  // The guide under the calculator is plain HTML, outside React.
+  useEffect(() => { document.documentElement.dataset.view = NAV.slice(1).some(([h]) => h === hash) || /^#(q=|\/costs)/.test(hash) ? 'other' : 'home' }, [hash])
   useEffect(() => whenSaveFails(() => toast(t('saveError'), { bad: true })), [t])
   useEffect(() => { scrollTo(0, 0) }, [hash])
 
@@ -49,7 +52,11 @@ export function App() {
           <select aria-label={t('currency')} value={currency} onChange={(e) => patchProject({ currency: e.target.value as CurrencyCode })}>
             {Object.keys(CURRENCIES).map((c) => <option key={c}>{c}</option>)}
           </select>
-          <select aria-label={t('language')} value={locale} onChange={(e) => setState({ locale: e.target.value as Locale })}>
+          <select aria-label={t('language')} value={locale} onChange={(e) => {
+            const next = e.target.value as Locale
+            setState({ locale: next })
+            if (FIXED) goTo(next)
+          }}>
             {Object.entries(LOCALE_NAMES).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
           </select>
           <button type="button" className="icon" aria-label={t(theme === 'dark' ? 'themeLight' : 'themeDark')} title={t(theme === 'dark' ? 'themeLight' : 'themeDark')}
@@ -57,10 +64,6 @@ export function App() {
         </div>
       </header>
       <View hash={hash} />
-      <footer className="bottom no-print">
-        <p>{t('privacy')}</p>
-        <a href="https://github.com/Dipa124/D-Calc" rel="noreferrer">{t('source')}</a>
-      </footer>
       <Toasts />
     </>
   )
