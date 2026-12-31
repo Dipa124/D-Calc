@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dipa124.github.io/D-Calc/sitemap.xml
