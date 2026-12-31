@@ -1,6 +1,5 @@
 import type { Messages } from './es'
 export const en: Messages = {
-  tagline: '3D printing price calculator',
   skip: 'Skip to job details',
   navCalculator: 'Calculator', navProjects: 'Projects', navSales: 'Sales',
   language: 'Language', currency: 'Currency', themeDark: 'Use dark theme', themeLight: 'Use light theme',
@@ -27,9 +26,7 @@ export const en: Messages = {
   price: 'Selling price', breakEven: 'Costs covered from {0}', keepOf: 'You keep {0} of every {1} before tax',
   loss: 'At this price you are paying to work: you lose {0}',
   whereItGoes: 'Where the price goes', 
-  
   size: '{0} × {1} × {2} mm', fits: 'Fits the bed', noFit: 'Does not fit the {0} × {1} × {2} mm bed',
-  
   competitive: 'Tight', standard: 'Standard', premium: 'Premium', luxury: 'Luxury', tier: 'Price level', 
   projectName: 'Job name', untitled: 'Untitled job',
   save: 'Save', saved: 'Job saved', newProject: 'New', newDone: 'New job. Your workshop settings are kept.',
@@ -43,7 +40,7 @@ export const en: Messages = {
   errUnsupported: 'That format cannot be read. Use STL, 3MF or G-code.', errTooBig: 'The model is too big. Simplify it below 3 million triangles.',
   errBad: 'The file is damaged or is not a valid model. Export it again.', errNoData: 'This G-code does not state weight or time. Type them in.', errEmpty: 'The file has no parts in it.',
   name: 'Name', color: 'Colour', quantity: 'Quantity', filament: 'Filament', spoolPrice: 'Spool price',
-  weight: 'Weight', hours: 'Hours', minutes: 'Minutes', printTime: 'Print time', waste: 'Waste', wasteHint: 'Purge, supports and scraps',
+  weight: 'Weight', hours: 'Hours', minutes: 'Minutes',waste: 'Waste',
   postProcess: 'Post-processing', step: 'Task', rate: 'Rate', addStep: 'Add task', support: 'Remove supports',
   design: 'Design', designHint: 'Charged once, not per copy', designTime: 'Time', extras: 'Extras per copy', extrasHint: 'Magnets, screws, inserts…',
   concept: 'Item', amount: 'Amount', addExtra: 'Add extra', Custom: 'Other', CarbonFiber: 'Carbon fibre', WoodFill: 'Wood', MetalFill: 'Metal', Nylon: 'Nylon',
@@ -52,7 +49,7 @@ export const en: Messages = {
   printerPrice: 'Printer price', accessories: 'Accessories', payback: 'Pays for itself in', months: 'months', dailyUse: 'Daily use', maintenance: 'Maintenance',
   power: 'Average power', electricity: 'Electricity', failure: 'Failed prints', buffer: 'Contingency', bufferHint: 'Multiplies the cost of failures',
   supervision: 'Supervision', supervisionHint: 'Applied to 5% of print time', monthly: 'Fixed monthly costs', monthlyHint: 'Rent, software, insurance…', addMonthly: 'Add cost',
-  selling: 'Selling', saleType: 'Type of sale', wholesale: 'Wholesale', retail: 'Retail', rush: 'Rush', custom: 'Custom', multiplier: 'Margin multiplier',
+  saleType: 'Type of sale', wholesale: 'Wholesale', retail: 'Retail', rush: 'Rush', custom: 'Custom', multiplier: 'Margin multiplier',
   taxRate: 'VAT', packaging: 'Packaging', shipping: 'Shipping', fee: 'Platform fee', feeHint: 'Etsy, Amazon… on the final price', feeFixed: 'Fixed fee',
   minimum: 'Minimum order', rounding: 'Rounding', roundNone: 'No rounding', round99: 'End in .99', round50: 'Steps of 0.50', round1: 'Whole amounts', roundHint: 'Always upwards',
   jobExtras: 'Job extras', maker: 'Your name or workshop', makerHint: 'Shown on the quote',

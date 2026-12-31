@@ -1,6 +1,5 @@
 export const es = {
   // Shell
-  tagline: 'Calculadora de precios para impresión 3D',
   skip: 'Ir a los datos del trabajo',
   navCalculator: 'Calculadora', navProjects: 'Proyectos', navSales: 'Ventas',
   language: 'Idioma', currency: 'Moneda', themeDark: 'Usar tema oscuro', themeLight: 'Usar tema claro',
@@ -28,9 +27,7 @@ export const es = {
   price: 'Precio de venta', breakEven: 'Coste cubierto desde {0}', keepOf: 'Te quedan {0} de cada {1} sin impuestos',
   loss: 'A este precio pagas tú por trabajar: pierdes {0}',
   whereItGoes: 'A dónde va el precio', 
-  
   size: '{0} × {1} × {2} mm', fits: 'Cabe en la cama', noFit: 'No cabe en la cama de {0} × {1} × {2} mm',
-  
   competitive: 'Ajustado', standard: 'Estándar', premium: 'Premium', luxury: 'Lujo', tier: 'Nivel de precio', 
   // Project
   projectName: 'Nombre del trabajo', untitled: 'Trabajo sin nombre',
@@ -46,7 +43,7 @@ export const es = {
   errUnsupported: 'Ese formato no se puede leer. Usa STL, 3MF o G-code.', errTooBig: 'El modelo es demasiado grande. Simplifícalo a menos de 3 millones de triángulos.',
   errBad: 'El archivo está dañado o no es un modelo válido. Vuelve a exportarlo.', errNoData: 'Este G-code no indica peso ni tiempo. Escríbelos a mano.', errEmpty: 'El archivo no contiene ninguna pieza.',
   name: 'Nombre', color: 'Color', quantity: 'Cantidad', filament: 'Filamento', spoolPrice: 'Precio de la bobina',
-  weight: 'Peso', hours: 'Horas', minutes: 'Minutos', printTime: 'Tiempo de impresión', waste: 'Desperdicio', wasteHint: 'Purga, soportes y restos',
+  weight: 'Peso', hours: 'Horas', minutes: 'Minutos',waste: 'Desperdicio',
   postProcess: 'Postprocesado', step: 'Tarea', rate: 'Tarifa', addStep: 'Añadir tarea', support: 'Quitar soportes',
   design: 'Diseño', designHint: 'Se cobra una vez, no por copia', designTime: 'Tiempo', extras: 'Extras por copia', extrasHint: 'Imanes, tornillos, insertos…',
   concept: 'Concepto', amount: 'Importe', addExtra: 'Añadir extra', Custom: 'Otro', CarbonFiber: 'Fibra de carbono', WoodFill: 'Madera', MetalFill: 'Metal', Nylon: 'Nailon',
@@ -57,7 +54,7 @@ export const es = {
   power: 'Consumo medio', electricity: 'Electricidad', failure: 'Impresiones fallidas', buffer: 'Margen para imprevistos', bufferHint: 'Multiplica el coste de los fallos',
   supervision: 'Supervisión', supervisionHint: 'Se aplica al 5 % del tiempo', monthly: 'Gastos fijos al mes', monthlyHint: 'Alquiler, programas, seguro…', addMonthly: 'Añadir gasto',
   // Selling
-  selling: 'Venta', saleType: 'Tipo de venta', wholesale: 'Al por mayor', retail: 'Particular', rush: 'Urgente', custom: 'A medida', multiplier: 'Multiplicador del margen',
+  saleType: 'Tipo de venta', wholesale: 'Al por mayor', retail: 'Particular', rush: 'Urgente', custom: 'A medida', multiplier: 'Multiplicador del margen',
   taxRate: 'IVA', packaging: 'Embalaje', shipping: 'Envío', fee: 'Comisión de la plataforma', feeHint: 'Etsy, Amazon… sobre el precio final', feeFixed: 'Comisión fija',
   minimum: 'Pedido mínimo', rounding: 'Redondeo', roundNone: 'Sin redondeo', round99: 'Acabar en ,99', round50: 'De 0,50 en 0,50', round1: 'Sin céntimos', roundHint: 'Siempre hacia arriba',
   jobExtras: 'Extras del trabajo', maker: 'Tu nombre o el de tu taller', makerHint: 'Aparece en el presupuesto',

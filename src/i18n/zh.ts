@@ -1,6 +1,5 @@
 import type { Messages } from './es'
 export const zh: Messages = {
-  tagline: '3D 打印报价计算器',
   skip: '跳到订单信息',
   navCalculator: '计算器', navProjects: '项目', navSales: '销售',
   language: '语言', currency: '货币', themeDark: '使用深色主题', themeLight: '使用浅色主题',
@@ -27,9 +26,7 @@ export const zh: Messages = {
   price: '售价', breakEven: '{0} 起可覆盖成本', keepOf: '税前每 {1} 您可得 {0}',
   loss: '按这个价格，您在倒贴钱干活：亏损 {0}',
   whereItGoes: '价格构成', 
-  
   size: '{0} × {1} × {2} 毫米', fits: '热床放得下', noFit: '超出 {0} × {1} × {2} 毫米的热床',
-  
   competitive: '低价', standard: '标准', premium: '高级', luxury: '奢华', tier: '价格档位', 
   projectName: '订单名称', untitled: '未命名订单',
   save: '保存', saved: '订单已保存', newProject: '新建', newDone: '已新建订单，工坊设置保持不变。',
@@ -43,7 +40,7 @@ export const zh: Messages = {
   errUnsupported: '无法读取该格式。请使用 STL、3MF 或 G-code。', errTooBig: '模型过大。请简化到 300 万个三角形以内。',
   errBad: '文件已损坏或不是有效模型。请重新导出。', errNoData: '此 G-code 未包含重量或时间。请手动输入。', errEmpty: '文件中没有零件。',
   name: '名称', color: '颜色', quantity: '数量', filament: '耗材', spoolPrice: '耗材价格',
-  weight: '重量', hours: '小时', minutes: '分钟', printTime: '打印时间', waste: '损耗', wasteHint: '冲刷、支撑和废料',
+  weight: '重量', hours: '小时', minutes: '分钟',waste: '损耗',
   postProcess: '后处理', step: '工序', rate: '费率', addStep: '添加工序', support: '去除支撑',
   design: '设计', designHint: '只收一次，不按件计', designTime: '时间', extras: '每件附加', extrasHint: '磁铁、螺丝、嵌件…',
   concept: '项目', amount: '金额', addExtra: '添加附加项', Custom: '其他', CarbonFiber: '碳纤维', WoodFill: '木质', MetalFill: '金属', Nylon: '尼龙',
@@ -52,7 +49,7 @@ export const zh: Messages = {
   printerPrice: '打印机价格', accessories: '配件', payback: '回本周期', months: '个月', dailyUse: '每日使用', maintenance: '维护',
   power: '平均功率', electricity: '电价', failure: '失败率', buffer: '意外余量', bufferHint: '放大失败成本',
   supervision: '看护', supervisionHint: '按打印时间的 5% 计算', monthly: '每月固定支出', monthlyHint: '房租、软件、保险…', addMonthly: '添加支出',
-  selling: '销售', saleType: '销售类型', wholesale: '批发', retail: '零售', rush: '加急', custom: '自定义', multiplier: '利润倍数',
+  saleType: '销售类型', wholesale: '批发', retail: '零售', rush: '加急', custom: '自定义', multiplier: '利润倍数',
   taxRate: '增值税', packaging: '包装', shipping: '运费', fee: '平台佣金', feeHint: 'Etsy、Amazon… 按最终价格计', feeFixed: '固定佣金',
   minimum: '最低订单', rounding: '取整', roundNone: '不取整', round99: '以 .99 结尾', round50: '按 0.50 取整', round1: '取整数', roundHint: '始终向上',
   jobExtras: '订单附加项', maker: '您的姓名或工坊名', makerHint: '显示在报价单上',

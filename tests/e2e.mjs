@@ -167,6 +167,16 @@ const tests = {
     }
     assert.deepEqual(problems, [])
   },
+  async 'opens without a connection'() {
+    const { page, context } = await open()
+    await page.evaluate(async () => {
+      const kept = async () => (await (await caches.open('dcalc')).keys()).some((r) => r.url.includes('.wasm'))
+      for (let i = 0; i < 40 && !(await kept()); i++) await new Promise((r) => setTimeout(r, 250))
+    })
+    await context.setOffline(true)
+    await page.reload()
+    assert.match(await price(page), /5,09\s€/)
+  },
   async 'works without WebGL and with reduced motion'() {
     const { page } = await open({ reducedMotion: 'reduce' })
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })

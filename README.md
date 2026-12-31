@@ -8,6 +8,7 @@ Abre un STL, 3MF o G-code, o escribe el peso y el tiempo, y D-Calc te dice cuán
 
 - **Sin cuenta ni servidor.** Los trabajos se guardan en tu navegador; puedes descargar y restaurar una copia.
 - **Presupuesto para el cliente** en un enlace que no lleva tus costes ni tu margen.
+- **Funciona sin conexión** después de la primera visita.
 - **Cuatro idiomas**: español, inglés, euskera y chino. Tema claro y oscuro.
 
 ## Cómo está hecha

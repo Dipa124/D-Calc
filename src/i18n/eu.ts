@@ -1,6 +1,5 @@
 import type { Messages } from './es'
 export const eu: Messages = {
-  tagline: '3D inprimaketarako prezio-kalkulagailua',
   skip: 'Joan lanaren datuetara',
   navCalculator: 'Kalkulagailua', navProjects: 'Proiektuak', navSales: 'Salmentak',
   language: 'Hizkuntza', currency: 'Moneta', themeDark: 'Erabili gai iluna', themeLight: 'Erabili gai argia',
@@ -27,9 +26,7 @@ export const eu: Messages = {
   price: 'Salmenta-prezioa', breakEven: 'Kostua estalita {0}tik aurrera', keepOf: 'Zergarik gabeko {1} bakoitzetik {0} geratzen zaizu',
   loss: 'Prezio honetan zuk ordaintzen duzu lan egiteagatik: {0} galtzen duzu',
   whereItGoes: 'Nora doan prezioa', 
-  
   size: '{0} × {1} × {2} mm', fits: 'Ohean sartzen da', noFit: 'Ez da sartzen {0} × {1} × {2} mm-ko ohean',
-  
   competitive: 'Doitua', standard: 'Estandarra', premium: 'Premium', luxury: 'Luxua', tier: 'Prezio-maila', 
   projectName: 'Lanaren izena', untitled: 'Izenik gabeko lana',
   save: 'Gorde', saved: 'Lana gordeta', newProject: 'Berria', newDone: 'Lan berria. Tailerraren ezarpenak mantentzen dira.',
@@ -43,7 +40,7 @@ export const eu: Messages = {
   errUnsupported: 'Formatu hori ezin da irakurri. Erabili STL, 3MF edo G-code.', errTooBig: 'Modeloa handiegia da. Sinplifikatu 3 milioi triangelu baino gutxiagora.',
   errBad: 'Fitxategia hondatuta dago edo ez da modelo bat. Esportatu berriro.', errNoData: 'G-code honek ez du pisurik edo denborarik adierazten. Idatzi eskuz.', errEmpty: 'Fitxategiak ez du piezarik.',
   name: 'Izena', color: 'Kolorea', quantity: 'Kopurua', filament: 'Filamentua', spoolPrice: 'Bobinaren prezioa',
-  weight: 'Pisua', hours: 'Orduak', minutes: 'Minutuak', printTime: 'Inprimatze-denbora', waste: 'Hondakina', wasteHint: 'Purga, euskarriak eta hondarrak',
+  weight: 'Pisua', hours: 'Orduak', minutes: 'Minutuak',waste: 'Hondakina',
   postProcess: 'Postprozesua', step: 'Zeregina', rate: 'Tarifa', addStep: 'Gehitu zeregina', support: 'Euskarriak kendu',
   design: 'Diseinua', designHint: 'Behin kobratzen da, ez kopiako', designTime: 'Denbora', extras: 'Kopiako gehigarriak', extrasHint: 'Imanak, torlojuak, txertaketak…',
   concept: 'Kontzeptua', amount: 'Zenbatekoa', addExtra: 'Gehitu gehigarria', Custom: 'Beste bat', CarbonFiber: 'Karbono-zuntza', WoodFill: 'Zura', MetalFill: 'Metala', Nylon: 'Nylona',
@@ -52,7 +49,7 @@ export const eu: Messages = {
   printerPrice: 'Inprimagailuaren prezioa', accessories: 'Osagarriak', payback: 'Amortizazio-epea', months: 'hilabete', dailyUse: 'Eguneko erabilera', maintenance: 'Mantentze-lanak',
   power: 'Batez besteko kontsumoa', electricity: 'Elektrizitatea', failure: 'Huts egindako inprimaketak', buffer: 'Ustekabeetarako tartea', bufferHint: 'Hutsegiteen kostua biderkatzen du',
   supervision: 'Gainbegiratzea', supervisionHint: 'Denboraren % 5ari aplikatzen zaio', monthly: 'Hileko gastu finkoak', monthlyHint: 'Alokairua, programak, asegurua…', addMonthly: 'Gehitu gastua',
-  selling: 'Salmenta', saleType: 'Salmenta mota', wholesale: 'Handizka', retail: 'Partikularra', rush: 'Presazkoa', custom: 'Neurrira', multiplier: 'Marjinaren biderkatzailea',
+  saleType: 'Salmenta mota', wholesale: 'Handizka', retail: 'Partikularra', rush: 'Presazkoa', custom: 'Neurrira', multiplier: 'Marjinaren biderkatzailea',
   taxRate: 'BEZa', packaging: 'Enbalajea', shipping: 'Bidalketa', fee: 'Plataformaren komisioa', feeHint: 'Etsy, Amazon… azken prezioaren gainean', feeFixed: 'Komisio finkoa',
   minimum: 'Gutxieneko eskaera', rounding: 'Biribiltzea', roundNone: 'Biribildu gabe', round99: ',99rekin amaitu', round50: '0,50eko urratsak', round1: 'Zentimorik gabe', roundHint: 'Beti gorantz',
   jobExtras: 'Lanaren gehigarriak', maker: 'Zure izena edo tailerrarena', makerHint: 'Aurrekontuan agertzen da',
