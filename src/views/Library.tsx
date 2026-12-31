@@ -103,8 +103,8 @@ export function Sales() {
               {months.map(({ from, sum }) => (
                 <li key={+from} tabIndex={0} aria-label={`${from.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}: ${money(sum, currency)}`}>
                   <output aria-hidden="true">{money(sum, currency)}</output>
-                  <i style={{ height: `${(sum / top) * 100}%` }} />
-                  <span aria-hidden="true">{from.toLocaleDateString(locale, { month: 'narrow' })}</span>
+                  {sum > 0 && <i style={{ height: `${(sum / top) * 100}%` }} />}
+                  <span aria-hidden="true" className="month">{from.toLocaleDateString(locale, { month: 'narrow' })}</span>
                 </li>
               ))}
             </ol>

@@ -74,7 +74,7 @@ export class PrintScene {
     depth.onBeforeCompile = (s) => this.clip(s)
     this.part.customDepthMaterial = depth
 
-    this.plate = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ roughness: 0.9 }))
+    this.plate = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ roughness: 0.9, color: '#b4c4c8' }))
     this.plate.receiveShadow = true
     this.key.castShadow = true
     this.key.shadow.mapSize.set(1024, 1024)
@@ -90,7 +90,7 @@ export class PrintScene {
     this.controls.maxPolarAngle = 1.52
     // Vertical swipes keep scrolling the page.
     canvas.style.touchAction = 'pan-y'
-    this.camera.position.set(0.75, 0.42, 1)
+    this.camera.position.set(0.75, 0.5, 1)
     this.controls.addEventListener('change', this.wake)
     canvas.addEventListener('pointermove', this.pick)
     canvas.addEventListener('pointerleave', this.unpick)
@@ -263,8 +263,10 @@ export class PrintScene {
     const goal = (radius * 1.12) / (half * Math.min(freeH, freeW * this.camera.aspect))
     this.distance = this.distance ? ease(this.distance, goal) : goal
     const t = this.controls.target
+    // The viewing angle is the person's: move the target without tilting it.
+    this.camera.position.sub(t).setLength(this.distance)
     t.set(0, ease(t.y, h * 0.48), 0)
-    this.camera.position.sub(t).setLength(this.distance).add(t)
+    this.camera.position.add(t)
     this.camera.near = this.distance / 50
     this.camera.far = this.distance * 6
     this.camera.updateProjectionMatrix()

@@ -19,6 +19,7 @@
   line-height: 1.45;
   -webkit-text-size-adjust: 100%;
 }
+html { scroll-padding: 76px 0 84px; }
 :root[data-theme='dark'] {
   --bench: #15272c;
   --well: #0c1a1e;
@@ -82,6 +83,8 @@ a { color: inherit; }
 
 /* ─── Stage ─── */
 .calculator { display: grid; }
+.stage { display: flex; flex-direction: column; }
+.stage .legend { order: 1; }
 .stage { background: var(--chamber); color: var(--chamber-ink); --focus: #6db6ff; --line: #3c6570; }
 .view { position: relative; height: 46svh; min-height: 300px; overflow: hidden; }
 .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; cursor: grab; }
@@ -92,7 +95,7 @@ a { color: inherit; }
 .tools { position: absolute; left: 16px; top: 12px; display: flex; gap: 6px; }
 .tools button { min-height: 40px; padding: 0 14px; border-radius: 6px; background: var(--chamber-raised); font-weight: 600; font-size: 0.9rem; }
 .tools button:hover:not(:disabled) { background: #26565f; }
-.fit { position: absolute; left: 18px; bottom: 10px; font-size: 0.86rem; color: var(--chamber-soft); pointer-events: none; }
+.fit { position: absolute; left: 18px; bottom: 10px; font-size: 0.86rem; color: var(--chamber-soft); pointer-events: none; max-width: 240px; padding: 3px 8px; margin-left: -8px; border-radius: 5px; background: color-mix(in srgb, var(--chamber) 80%, transparent); }
 .fit.bad { color: #ffb9a3; font-weight: 600; }
 
 .legend { padding: 8px 16px 20px; }
@@ -108,7 +111,7 @@ a { color: inherit; }
 .legend .on { background: var(--chamber-raised); }
 .legend .off { opacity: 0.6; }
 
-.foot { padding: 4px 24px 20px; display: grid; gap: 16px; }
+.foot { padding: 16px 24px 12px; display: grid; gap: 16px; }
 .price { container-type: inline-size; }
 .amount {
   font-size: clamp(2.6rem, calc(100cqi / (var(--len) * 0.66)), 6rem); line-height: 1; padding: 4px 0 8px;
@@ -210,6 +213,7 @@ input[type='color']::-webkit-color-swatch { border: 0; border-radius: 3px; }
 .months li { position: relative; height: 190px; padding-top: 28px; display: grid; grid-template-rows: 1fr 26px; align-items: end; justify-items: center; }
 .months i { width: min(100%, 24px); min-height: 1px; border-radius: 4px 4px 0 0; background: #257de0; }
 [data-theme='dark'] .months i { background: #338ced; }
+.months .month { grid-row: 2; }
 .months span { color: var(--soft); font-size: 0.86rem; border-top: 1px solid var(--line); width: 100%; text-align: center; padding-top: 4px; }
 .months output { position: absolute; top: 0; white-space: nowrap; font-weight: 650; font-size: 0.88rem; visibility: hidden; background: var(--ink); color: var(--bench); border-radius: 4px; padding: 2px 6px; z-index: 1; }
 .months li:hover output, .months li:focus output { visibility: visible; }
