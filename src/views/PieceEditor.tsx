@@ -1,17 +1,16 @@
 import { estimate } from '../lib/core'
 import { addPiece, newId, patchPiece, removePiece, setState } from '../lib/store'
 import { FILAMENTS, FILAMENT_IDS, type BandId, type FilamentType, type ModelInfo, type PostProcess, type SubPiece } from '../lib/types'
-import { Icon3D } from '../three/Icon3D'
-import { Choice, ExpenseList, NumberField, RemoveButton, SelectField, TextField } from '../ui/fields'
+import { ExpenseList, NumberField, RemoveButton, SelectField, TextField } from '../ui/fields'
 import { useI18n } from '../ui/i18n-context'
 import { Tile } from '../ui/Tile'
 import { Icon, undoable } from '../ui/toast'
 
-const SPEEDS = { '5': 'speedSlow', '9': 'speedNormal', '16': 'speedFast' } as const
+const SPEEDS = [[5, 'speedSlow'], [9, 'speedNormal'], [16, 'speedFast']] as const
 
 /** Weight and time for a model that has not been sliced. */
 export function fromGeometry(m: ModelInfo, filament: FilamentType): Partial<SubPiece> {
-  const { grams, seconds } = estimate(m.volume, m.area, m.infill, FILAMENTS[filament][1], m.flow)
+  const { grams, seconds } = estimate(m, FILAMENTS[filament][1])
   return { printWeight: Math.round(grams * 10) / 10, ...toTime(seconds) }
 }
 export function toTime(seconds: number) {
@@ -19,9 +18,9 @@ export function toTime(seconds: number) {
   return { printTimeHours: Math.floor(minutes / 60), printTimeMinutes: minutes % 60 }
 }
 
-export function PieceEditor({ pieces, piece, busy, onOpen, positions, bed, lit }: {
+export function PieceEditor({ pieces, piece, busy, onOpen, bed, lit }: {
   pieces: SubPiece[]; piece: SubPiece; busy: string | null; onOpen: () => void
-  positions: Float32Array | undefined; bed: [number, number, number]; lit: BandId | undefined
+  bed: [number, number, number]; lit: BandId | undefined
 }) {
   const { t, currency, number } = useI18n()
   const set = (change: Partial<SubPiece>) => patchPiece(piece.id, change)
@@ -50,35 +49,38 @@ export function PieceEditor({ pieces, piece, busy, onOpen, positions, bed, lit }
         <button type="button" className="new" onClick={() => addPiece()}><Icon name="plus" />{t('addPiece')}</button>
       </div>
 
-      <section className="tile plain wide model">
-        <header>
-          <div>
-            <h3>{piece.model?.file || t('model')}</h3>
-            {piece.model ? <p>{t(piece.model.sliced ? 'fromSlicer' : 'fromEstimate')}</p> : <p>{t('dropHint')}</p>}
+      {piece.model ? (
+        <section className="model">
+          <div className="about">
+            <Icon name="file" />
+            <h3>{piece.model.file}</h3>
             {size && size[2] > 0 && <p><b>{t('size', number(size[0]), number(size[1]), number(size[2]))}</b>. {fits ? t('fits') : <b className="warn">{t('noFit', ...bed)}</b>}</p>}
-            {piece.model && !piece.model.closed && <p className="warn">{t('holes')}</p>}
+            <p>{t(piece.model.sliced ? 'fromSlicer' : piece.model.profile ? 'fromProfile' : 'fromEstimate')}</p>
+            {!piece.model.closed && <p className="warn">{t('holes')}</p>}
           </div>
-          {positions ? <Icon3D model={positions} color={piece.color} active /> : <Icon3D name="nozzle" active={!!busy} />}
-        </header>
-        {estimated && (
-          <div className="grid">
-            <NumberField label={t('infill')} unit="%" max={100} step={5} value={piece.model!.infill} onChange={(infill) => setModel({ infill })} />
-            <Choice
-              legend={t('speed')} className="two"
-              value={String(piece.model!.flow) as keyof typeof SPEEDS}
-              onChange={(flow) => setModel({ flow: Number(flow) })}
-              options={(['5', '9', '16'] as const).map((value) => ({ value, label: t(SPEEDS[value]) }))}
-            />
+          <div className="actions">
+            <button type="button" className="button line" disabled={!!busy} onClick={onOpen}>{busy ? t('reading', busy) : t('openOther')}</button>
+            <button type="button" className="quiet" onClick={() => set({ model: null })}>{t('forget')}</button>
           </div>
-        )}
-        <div className="actions">
-          <button type="button" className="button ink" disabled={!!busy} onClick={onOpen}>{busy ? t('reading', busy) : t('openModel')}</button>
-          {piece.model && <button type="button" className="button line" onClick={() => set({ model: null })}>{t('forget')}</button>}
-        </div>
-      </section>
+          {estimated && (
+            <div className="grid three">
+              <NumberField label={t('infill')} unit="%" max={100} step={5} value={piece.model.infill} onChange={(infill) => setModel({ infill })} />
+              <NumberField label={t('walls')} integer max={100} value={piece.model.walls} onChange={(walls) => setModel({ walls })} />
+              <SelectField label={t('speed')} value={String(piece.model.flow)} onChange={(flow) => setModel({ flow: Number(flow) })}>
+                {piece.model.profile > 0 && <option value={piece.model.profile}>{t('speedFile')}</option>}
+                {SPEEDS.filter(([flow]) => flow !== piece.model!.profile).map(([flow, label]) => <option key={flow} value={flow}>{t(label)}</option>)}
+              </SelectField>
+            </div>
+          )}
+        </section>
+      ) : (
+        <button type="button" className="dropzone" disabled={!!busy} onClick={onOpen}>
+          <Icon name="file" /><b>{busy ? t('reading', busy) : t('openModel')}</b><span>{t('dropHint')}</span>
+        </button>
+      )}
 
       <div className="tiles">
-        <Tile tone="material" icon="spool" title={t('material')} lit={lit === 'material'}>
+        <Tile tone="material" title={t('material')} lit={lit === 'material'}>
           <div className="grid">
             <SelectField label={t('filament')} value={piece.filamentType} onChange={(v) => {
               const filamentType = v as FilamentType
@@ -95,7 +97,7 @@ export function PieceEditor({ pieces, piece, busy, onOpen, positions, bed, lit }
             <NumberField label={t('waste')} unit="%" max={500} value={piece.wastePercentage} onChange={(wastePercentage) => set({ wastePercentage })} />
           </div>
         </Tile>
-        <Tile tone="machine" icon="printer" title={t('time')} lit={lit === 'machine'}>
+        <Tile tone="machine" title={t('time')} lit={lit === 'machine'}>
           <div className="grid">
             <NumberField label={t('hours')} unit="h" value={piece.printTimeHours} onChange={(printTimeHours) => set({ printTimeHours })} />
             <NumberField label={t('minutes')} unit="min" integer max={59} step={5} value={piece.printTimeMinutes} onChange={(printTimeMinutes) => set({ printTimeMinutes })} />
@@ -106,7 +108,7 @@ export function PieceEditor({ pieces, piece, busy, onOpen, positions, bed, lit }
             </div>
           </div>
         </Tile>
-        <Tile tone="labour" icon="wrench" title={t('postProcess')} lit={lit === 'labour'}>
+        <Tile tone="labour" title={t('postProcess')} lit={lit === 'labour'}>
           {piece.postProcesses.map((s) => (
             <div key={s.id} className="row step">
               <TextField label={t('step')} value={s.name} onChange={(v) => setStep(s.id, { name: v })} />
@@ -119,18 +121,18 @@ export function PieceEditor({ pieces, piece, busy, onOpen, positions, bed, lit }
             postProcesses: [...piece.postProcesses, { id: newId(), name: piece.postProcesses.length ? '' : t('support'), timeMinutes: 10, ratePerHour: 15 }],
           })}><Icon name="plus" />{t('addStep')}</button>
         </Tile>
-        <Tile tone="labour" icon="pencil" title={t('design')} hint={t('designHint')} lit={lit === 'labour'}>
+        <Tile tone="labour" title={t('design')} hint={t('designHint')} lit={lit === 'labour'}>
           <div className="grid">
             <NumberField label={t('designTime')} unit="min" step={15} value={piece.designTimeMinutes} onChange={(designTimeMinutes) => set({ designTimeMinutes })} />
             <NumberField label={t('rate')} unit={`${currency}/h`} value={piece.designHourlyRate} onChange={(designHourlyRate) => set({ designHourlyRate })} />
           </div>
         </Tile>
-        <Tile tone="overhead" icon="magnet" title={t('extras')} hint={t('extrasHint')} wide lit={lit === 'overhead'}>
+        <Tile tone="overhead" title={t('extras')} hint={t('extrasHint')} lit={lit === 'overhead'}>
           <ExpenseList addLabel={t('addExtra')} items={piece.extraExpenses} onChange={(extraExpenses) => set({ extraExpenses })} />
         </Tile>
       </div>
 
-      <div className="tile plain rename">
+      <div className="rename">
         <TextField label={t('name')} value={piece.name} placeholder={t('piece', pieces.indexOf(piece) + 1)} onChange={(v) => set({ name: v })} />
         <button type="button" className="button line" onClick={() => addPiece(piece)}>{t('duplicate')}</button>
         {pieces.length > 1 && (

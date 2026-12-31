@@ -43,9 +43,13 @@ const triple = (v: unknown): [number, number, number] => {
 }
 const model = (v: unknown): ModelInfo | null => {
   if (!isObject(v)) return null
+  // Older copies kept the whole area in one figure.
+  const area = num(v.area, 0, 0, 1e12)
   return {
-    file: text(v.file), volume: num(v.volume, 0, 0, 1e12), area: num(v.area, 0, 0, 1e12), size: triple(v.size),
-    closed: v.closed !== false, infill: num(v.infill, 15, 0, 100), flow: num(v.flow, 9, 0.5, 60), sliced: v.sliced === true,
+    file: text(v.file), volume: num(v.volume, 0, 0, 1e12), flat: num(v.flat, area * 0.4, 0, 1e12), side: num(v.side, area * 0.6, 0, 1e12),
+    size: triple(v.size), closed: v.closed !== false, infill: num(v.infill, 15, 0, 100), walls: num(v.walls, 2, 0, 100),
+    layer: num(v.layer, 0.2, 0.04, 2), skin: num(v.skin, 0.8, 0, 50), flow: num(v.flow, 9, 0.5, 60), profile: num(v.profile, 0, 0, 60),
+    sliced: v.sliced === true,
   }
 }
 

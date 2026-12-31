@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
+import { crc32 } from 'node:zlib'
 import { chromium } from 'playwright'
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
@@ -32,6 +33,45 @@ function cube() {
   return b
 }
 const gcode = Buffer.from('G28\n; filament used [g] = 12.34\n; estimated printing time (normal mode) = 2h 5m 0s\n; filament_type = PETG\n')
+
+/** A stored-only ZIP: enough for a small 3MF. */
+function zip(files) {
+  const parts = []
+  const index = []
+  let at = 0
+  for (const [name, body] of Object.entries(files)) {
+    const data = Buffer.from(body)
+    const head = Buffer.alloc(26)
+    head.writeUInt16LE(20, 0)
+    head.writeUInt32LE(crc32(data), 10)
+    head.writeUInt32LE(data.length, 14)
+    head.writeUInt32LE(data.length, 18)
+    head.writeUInt16LE(name.length, 22)
+    const where = Buffer.alloc(14)
+    where.writeUInt32LE(at, 10)
+    index.push(Buffer.from('PK\x01\x02\x14\0'), head, where.subarray(0, 14), Buffer.from(name))
+    const entry = Buffer.concat([Buffer.from('PK\x03\x04'), head, Buffer.from(name), data])
+    parts.push(entry)
+    at += entry.length
+  }
+  const list = Buffer.concat(index)
+  const end = Buffer.alloc(22)
+  end.write('PK\x05\x06', 'latin1')
+  end.writeUInt16LE(parts.length, 8)
+  end.writeUInt16LE(parts.length, 10)
+  end.writeUInt32LE(list.length, 12)
+  end.writeUInt32LE(at, 16)
+  return Buffer.concat([...parts, list, end])
+}
+const corners = Array.from({ length: 8 }, (_, i) => `<vertex x="${(i & 1) * 20}" y="${((i >> 1) & 1) * 20}" z="${((i >> 2) & 1) * 20}"/>`).join('')
+const faces = [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]]
+  .map(([a, b, c]) => `<triangle v1="${a}" v2="${b}" v3="${c}"/>`).join('')
+const block = (id) => `<object id="${id}" type="model"><mesh><vertices>${corners}</vertices><triangles>${faces}</triangles></mesh></object>`
+const project3mf = zip({
+  '3D/3dmodel.model': `<model unit="millimeter"><resources>${block(1)}${block(2)}<object id="4"><components><component objectid="1"/><component objectid="2" transform="0.5 0 0 0 0.5 0 0 0 0.5 5 5 15"/></components></object></resources><build><item objectid="4"/></build></model>`,
+  'Metadata/model_settings.config': '<config><object id="4"><metadata key="extruder" value="1"/><part id="1" subtype="normal_part"/><part id="2" subtype="negative_part"/></object></config>',
+  'Metadata/project_settings.config': '{"filament_type":["PETG"],"filament_colour":["#4AB4DA"],"filament_cost":["24.5"],"sparse_infill_density":"25%","wall_loops":"6","layer_height":"0.2"}',
+})
 
 async function open(options = {}, hash = '') {
   const context = await browser.newContext({ locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1440, height: 900 }, ...options })
@@ -72,12 +112,13 @@ const tests = {
     await page.getByRole('radio', { name: /Lujo/ }).check({ force: true })
     assert.notEqual(await price(page), after)
     await shoot(page, 'desktop', 4500)
-    await page.locator('.ticket dl > div').nth(5).hover()
-    assert.match(await page.locator('.face h2').innerText(), /Envío/)
+    await page.locator('.stage dl > div').nth(2).hover()
+    assert.match(await page.locator('.stage dl > .on').innerText(), /Envío/)
+    await page.locator('.figure g.on path[d^=M]').waitFor({ state: 'attached' })
     await shoot(page, 'desktop-hover', 900)
     await page.mouse.move(5, 5)
     // From a cost straight to the field that decides it.
-    await page.locator('.board button').nth(7).click()
+    await page.getByRole('button', { name: 'Impuestos' }).click()
     assert.ok(await page.locator('[data-band=tax] :focus').count(), 'jumps to the tax field')
     const kept = await price(page)
     await page.waitForTimeout(400)
@@ -87,6 +128,8 @@ const tests = {
     await page.getByText(/pierdes/).waitFor()
     assert.match(await price(page), /^2,00\s€/)
     await shoot(page, 'loss', 900)
+    // Scrolled halfway, the fixed header covers part of a field, as on any page.
+    await page.evaluate(() => scrollTo(0, 0))
     await axe(page, 'calculator')
     assert.deepEqual(problems, [])
   },
@@ -106,6 +149,12 @@ const tests = {
     await page.getByText('leídos del laminado').waitFor()
     assert.equal(await weight.inputValue(), '12,34')
     assert.equal(await page.getByLabel('Filamento').inputValue(), 'PETG')
+    // A project from Bambu, Orca or Anycubic brings its own material, colour and settings.
+    await input.setInputFiles({ name: 'M.3mf', mimeType: 'x', buffer: project3mf })
+    await page.getByText('perfil guardado en el archivo').waitFor()
+    for (const [label, value] of [['Filamento', 'PETG'], ['Precio de la bobina', '24,5'], ['Relleno', '25'], ['Paredes', '6'], ['Color', '#4ab4da']]) {
+      assert.equal(await page.getByLabel(label, { exact: true }).inputValue(), value, label)
+    }
     await input.setInputFiles({ name: 'roto.3mf', mimeType: 'x', buffer: Buffer.from('nope') })
     await page.getByText('El archivo está dañado').waitFor()
     assert.deepEqual(problems, [])
@@ -215,7 +264,7 @@ const tests = {
     await page.reload()
     await page.waitForTimeout(1500)
     assert.match(await price(page), /5,09\s€/)
-    assert.equal(await page.locator('.board button').count(), 8)
+    assert.ok(await page.locator('.flat .strip').isVisible(), 'a flat bar replaces the piece')
     assert.ok(await page.getByRole('button', { name: /Material/ }).first().isVisible())
   },
 }

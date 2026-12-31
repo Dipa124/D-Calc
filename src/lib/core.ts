@@ -1,6 +1,6 @@
 /** Bridge to the Rust core running as WebAssembly. */
 import { CURRENCIES } from './currency'
-import type { Project, Quote } from './types'
+import type { ModelInfo, Project, Quote } from './types'
 import wasmUrl from '../wasm/dcalc_core.wasm?url'
 
 interface Exports {
@@ -11,11 +11,11 @@ interface Exports {
   out_ptr(): number
   positions_ptr(): number
   positions_len(): number
-  estimate_grams(volume: number, area: number, infill: number, density: number): number
-  estimate_seconds(volume: number, area: number, infill: number, flow: number): number
+  estimate(ptr: number, len: number): number
 }
 export interface Analysis {
-  mesh?: { volume: number; area: number; size: [number, number, number]; triangles: number; closed: boolean }
+  mesh?: { volume: number; flat: number; side: number; size: [number, number, number]; triangles: number; holes: number; closed: boolean }
+  settings?: Partial<Record<'filament' | 'color', string | null> & Record<'cost' | 'infill' | 'walls' | 'layer' | 'skin' | 'flow', number | null>>
   sliced?: { grams: number; seconds: number; filament: string | null }
   error?: string
 }
@@ -58,7 +58,8 @@ export function analyze(kind: FileKind, bytes: Uint8Array): { analysis: Analysis
   return { analysis, positions }
 }
 
-export const estimate = (volume: number, area: number, infill: number, density: number, flow: number) => ({
-  grams: core.estimate_grams(volume, area, infill / 100, density),
-  seconds: core.estimate_seconds(volume, area, infill / 100, flow),
-})
+/** Weight and time of a model that has not been sliced, for a filament of this density. */
+export function estimate(m: ModelInfo, density: number): { grams: number; seconds: number } {
+  const input = new TextEncoder().encode(JSON.stringify({ ...m, height: m.size[2], density }))
+  return receive(core.estimate(send(input), input.length))
+}

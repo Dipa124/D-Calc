@@ -1,5 +1,4 @@
-import '@fontsource-variable/archivo/index.css'
-import '@fontsource-variable/bodoni-moda/index.css'
+import '@fontsource-variable/mona-sans/wdth.css'
 import './styles.css'
 import { Component, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'

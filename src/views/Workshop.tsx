@@ -33,7 +33,7 @@ export function WorkshopForm({ params, lit }: { params: ProjectParams; lit: Band
   })
   return (
     <div className="tiles">
-      <Tile tone="machine" icon="printer" title={t('machineTile')} wide lit={lit === 'machine'}>
+      <Tile tone="machine" title={t('machineTile')} lit={lit === 'machine'}>
         <div className="grid">
           <SelectField className="wide" label={t('printer')} value={known ? params.printerProfileId : 'custom'} onChange={(id) => {
             const p = find(id, mine)
@@ -76,20 +76,20 @@ export function WorkshopForm({ params, lit }: { params: ProjectParams; lit: Band
           )}
         </div>
       </Tile>
-      <Tile tone="machine" icon="bolt" title={t('powerTile')} lit={lit === 'machine'}>
+      <Tile tone="machine" title={t('powerTile')} lit={lit === 'machine'}>
         <div className="grid">
           <NumberField label={t('power')} unit="W" step={10} {...field('powerConsumptionWatts')} />
           <NumberField label={t('electricity')} unit={`${currency}/kWh`} step={0.01} {...field('electricityCostPerKWh')} />
           <NumberField className="wide" label={t('supervision')} hint={t('supervisionHint')} unit={`${currency}/h`} {...field('supervisionCostPerHour')} />
         </div>
       </Tile>
-      <Tile tone="risk" icon="spaghetti" title={t('failure')} hint={t('failHint')} lit={lit === 'risk'}>
+      <Tile tone="risk" title={t('failure')} hint={t('failHint')} lit={lit === 'risk'}>
         <div className="grid">
           <NumberField label={t('risk')} unit="%" max={100} {...field('failureRate')} />
           <NumberField label={t('buffer')} hint={t('bufferHint')} unit="×" min={1} max={10} step={0.1} {...field('bufferFactor')} />
         </div>
       </Tile>
-      <Tile tone="overhead" icon="wrench" title={t('monthly')} hint={t('monthlyHint')} wide lit={lit === 'overhead'}>
+      <Tile tone="overhead" title={t('monthly')} hint={t('monthlyHint')} lit={lit === 'overhead'}>
         <ExpenseList addLabel={t('addMonthly')} items={params.monthlyExpenses} onChange={(monthlyExpenses) => patchParams({ monthlyExpenses })} />
       </Tile>
     </div>
@@ -104,7 +104,7 @@ export function SellingForm({ project, lit }: { project: Project; lit: BandId | 
   const { params } = project
   return (
     <div className="tiles">
-      <Tile tone="profit" icon="tag" title={t('saleType')} wide lit={lit === 'profit'}>
+      <Tile tone="profit" title={t('saleType')} lit={lit === 'profit'}>
         <Choice legend={t('saleType')} className="mute" value={project.saleType} onChange={(saleType) => patchProject({ saleType })}
           options={SALE_TYPES.map((value) => ({ value, label: t(value) }))} />
         <div className="grid">
@@ -119,25 +119,25 @@ export function SellingForm({ project, lit }: { project: Project; lit: BandId | 
           )}
         </div>
       </Tile>
-      <Tile tone="delivery" icon="parcel" title={t('shipping')} lit={lit === 'delivery'}>
+      <Tile tone="delivery" title={t('shipping')} lit={lit === 'delivery'}>
         <div className="grid">
           <NumberField label={t('packaging')} unit={currency} step={0.1} value={params.packagingCostPerProject} onChange={(packagingCostPerProject) => patchParams({ packagingCostPerProject })} />
           <NumberField label={t('shippingCost')} unit={currency} step={0.5} value={params.shippingCostPerProject} onChange={(shippingCostPerProject) => patchParams({ shippingCostPerProject })} />
         </div>
       </Tile>
-      <Tile tone="delivery" icon="coins" title={t('channel')} hint={t('feeHint')} lit={lit === 'delivery'}>
+      <Tile tone="delivery" title={t('channel')} hint={t('feeHint')} lit={lit === 'delivery'}>
         <div className="grid">
           <NumberField label={t('fee')} unit="%" max={60} step={0.5} value={params.commissionPercentage} onChange={(commissionPercentage) => patchParams({ commissionPercentage })} />
           <NumberField label={t('feeFixed')} unit={currency} step={0.1} value={params.commissionFixed} onChange={(commissionFixed) => patchParams({ commissionFixed })} />
         </div>
       </Tile>
-      <Tile tone="tax" icon="stamp" title={t('tax')} lit={lit === 'tax'}>
+      <Tile tone="tax" title={t('tax')} lit={lit === 'tax'}>
         <div className="grid">
           <NumberField label={t('taxRate')} unit="%" max={100} value={params.taxRate} onChange={(taxRate) => patchParams({ taxRate })} />
           <TextField className="wide" label={t('maker')} hint={t('makerHint')} value={maker} onChange={(v) => setState({ maker: v })} />
         </div>
       </Tile>
-      <Tile tone="overhead" icon="magnet" title={t('jobExtras')} lit={lit === 'overhead'}>
+      <Tile tone="overhead" title={t('jobExtras')} lit={lit === 'overhead'}>
         <ExpenseList addLabel={t('addExtra')} items={params.extraExpenses} onChange={(extraExpenses) => patchParams({ extraExpenses })} />
       </Tile>
     </div>

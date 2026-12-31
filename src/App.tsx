@@ -38,7 +38,7 @@ export function App() {
           el?.focus()
           el?.scrollIntoView()
         }}>{t('skip')}</a>
-        <a className="brand" href="#/" translate="no">D-Calc</a>
+        <a className="brand" href="#/" translate="no"><i aria-hidden="true" />D-Calc</a>
         <nav aria-label="D-Calc">
           {NAV.map(([href, key]) => {
             const here = href === '#/' ? !NAV.slice(1).some(([h]) => h === hash) && !hash.startsWith('#q=') : hash === href

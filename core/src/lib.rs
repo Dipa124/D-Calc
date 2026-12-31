@@ -6,6 +6,7 @@
 pub mod gcode;
 pub mod mesh;
 pub mod pricing;
+pub mod settings;
 pub mod threemf;
 
 use serde::Serialize;
@@ -18,25 +19,27 @@ struct Analysis {
     #[serde(skip_serializing_if = "Option::is_none")]
     sliced: Option<gcode::Sliced>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    settings: Option<settings::Settings>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<&'static str>,
 }
 
 fn analyse(kind: u32, bytes: &[u8]) -> Result<(Analysis, Vec<f32>), &'static str> {
-    let (tris, sliced) = match kind {
-        0 => (mesh::parse_stl(bytes)?, None),
-        1 => {
-            let p = threemf::parse(bytes)?;
-            (p.tris, p.sliced.map(|(grams, seconds)| gcode::Sliced { grams, seconds, filament: None }))
-        }
+    let p = match kind {
+        0 => threemf::Parsed { solid: mesh::parse_stl(bytes)?, holes: vec![], items: vec![], sliced: None, settings: None },
+        1 => threemf::parse(bytes)?,
         _ => {
             let s = gcode::parse(bytes).ok_or("no_slicer_data")?;
             return Ok((Analysis { sliced: Some(s), ..Default::default() }, Vec::new()));
         }
     };
-    match mesh::measure(&tris) {
-        Ok((m, pos)) => Ok((Analysis { mesh: Some(m), sliced, error: None }, pos)),
+    let (sliced, settings) = (p.sliced, p.settings);
+    match mesh::measure(&p.solid, &p.holes, &p.items) {
+        // Beyond this the measurements are what matters; drawing it would choke a phone.
+        Ok((m, _)) if m.triangles + m.holes > 3_000_000 => Ok((Analysis { mesh: Some(m), sliced, settings, error: None }, Vec::new())),
+        Ok((m, pos)) => Ok((Analysis { mesh: Some(m), sliced, settings, error: None }, pos)),
         // Sliced-only 3MF files carry no geometry but still price fine.
-        Err("empty") if sliced.is_some() => Ok((Analysis { sliced, ..Default::default() }, Vec::new())),
+        Err("empty") if sliced.is_some() => Ok((Analysis { sliced, settings, ..Default::default() }, Vec::new())),
         Err(e) => Err(e),
     }
 }
@@ -97,11 +100,12 @@ pub unsafe extern "C" fn analyze(kind: u32, ptr: *mut u8, len: usize) -> usize {
     emit(&analysis)
 }
 
+/// # Safety
+/// See [`alloc`]. Takes a [`mesh::Plan`] as JSON.
 #[no_mangle]
-pub extern "C" fn estimate_grams(volume: f64, area: f64, infill: f64, density: f64) -> f64 {
-    mesh::estimate(volume, area, infill, density, 1.0).0
-}
-#[no_mangle]
-pub extern "C" fn estimate_seconds(volume: f64, area: f64, infill: f64, flow: f64) -> f64 {
-    mesh::estimate(volume, area, infill, 1.0, flow).1
+pub unsafe extern "C" fn estimate(ptr: *mut u8, len: usize) -> usize {
+    match serde_json::from_slice::<mesh::Plan>(&take(ptr, len)) {
+        Ok(plan) => emit(&mesh::estimate(&plan)),
+        Err(_) => emit(&Analysis { error: Some("bad_input"), ..Default::default() }),
+    }
 }

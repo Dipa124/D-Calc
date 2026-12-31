@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { MESSAGES } from '../src/i18n'
 import { analyze, loadCore, quote } from '../src/lib/core'
 import { sanitizePiece, sanitizeProject } from '../src/lib/sanitize'
+import { familyOf } from '../src/lib/types'
 import { clientQuote, decodeQuote, encodeQuote } from '../src/lib/share'
 
 vi.mock('../src/ui/i18n-context', () => ({}))
@@ -63,6 +64,11 @@ describe('customer link', () => {
   it('rejects damaged links', async () => {
     for (const bad of ['', '%%%', 'AAAA', 'x'.repeat(40_000)]) expect(await decodeQuote(bad)).toBeNull()
   })
+})
+
+it('knows the family of every filament slicers name', () => {
+  expect(['PLA', 'PLA Silk', 'PLA+', 'PETG-CF', 'PETG HF', 'TPU 95A', 'PA6-GF', 'PA', 'PCTG', 'PC', 'ASA', 'raro'].map(familyOf))
+    .toEqual(['PLA', 'PLA', 'PLA+', 'CarbonFiber', 'PETG', 'TPU', 'CarbonFiber', 'Nylon', 'PETG', 'PC', 'ASA', 'Custom'])
 })
 
 it('reads numbers as people write them', () => {

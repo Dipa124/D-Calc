@@ -28,14 +28,14 @@ const csp: Plugin = {
   ],
 }
 
-/** Fetches the core and the two fonts alongside the script, not after it. */
+/** Fetches the core and the font alongside the script, not after it. */
 const preload: Plugin = {
   name: 'preload',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
     handler: (_, { bundle }) => Object.keys(bundle ?? {})
-      .filter((f) => /\.wasm$|\/(archivo|bodoni-moda)-latin-wght-normal[^/]*\.woff2$/.test(f))
+      .filter((f) => /\.wasm$|\/mona-sans-latin-wdth-normal[^/]*\.woff2$/.test(f))
       .map((f) => ({
         tag: 'link',
         injectTo: 'head' as const,

@@ -6,16 +6,20 @@ export type SaleType = 'wholesale' | 'retail' | 'custom' | 'rush'
 export type Rounding = 'none' | '0.99' | '0.50' | '1.00'
 export type BandId = 'material' | 'machine' | 'labour' | 'risk' | 'overhead' | 'delivery' | 'profit' | 'tax'
 
-/** One colour per kind of cost, the same everywhere in the site. */
+/**
+ * One colour per kind of cost, the same everywhere in the site. What the job
+ * costs you runs from dark to light blue, what others take is sand, and what
+ * you keep is the only warm red.
+ */
 export const BANDS: readonly { id: BandId; color: string }[] = [
-  { id: 'material', color: '#bf4f2a' },
-  { id: 'machine', color: '#3f70b0' },
-  { id: 'labour', color: '#b34a6e' },
-  { id: 'risk', color: '#6a8a2c' },
-  { id: 'overhead', color: '#7b66b3' },
-  { id: 'delivery', color: '#00887a' },
-  { id: 'profit', color: '#b5811a' },
-  { id: 'tax', color: '#7d8a88' },
+  { id: 'material', color: '#1b3a5c' },
+  { id: 'machine', color: '#2f6291' },
+  { id: 'labour', color: '#5a8dba' },
+  { id: 'risk', color: '#8db3d3' },
+  { id: 'overhead', color: '#bfd5e6' },
+  { id: 'delivery', color: '#e3cfa6' },
+  { id: 'tax', color: '#bd9f68' },
+  { id: 'profit', color: '#a3264c' },
 ]
 export const TIERS: readonly TierId[] = ['competitive', 'standard', 'premium', 'luxury']
 export const SALE_TYPES: readonly SaleType[] = ['wholesale', 'retail', 'rush', 'custom']
@@ -30,6 +34,14 @@ export const FILAMENTS = {
 export type FilamentType = keyof typeof FILAMENTS
 export const FILAMENT_IDS = Object.keys(FILAMENTS) as FilamentType[]
 
+const FAMILIES: [RegExp, FilamentType][] = [
+  [/CF|GF|CARBON|FIBRA/, 'CarbonFiber'], [/WOOD/, 'WoodFill'], [/METAL/, 'MetalFill'], [/^PLA ?(\+|PLUS|PRO)/, 'PLA+'],
+  [/^PLA/, 'PLA'], [/^PET|^PCTG/, 'PETG'], [/^ASA/, 'ASA'], [/^ABS/, 'ABS'], [/^TP[UE]|FLEX/, 'TPU'], [/^PA|NYLON/, 'Nylon'],
+  [/^PC/, 'PC'], [/^HIPS/, 'HIPS'], [/^PVA|^BVOH/, 'PVA'],
+]
+/** "PETG-CF", "PLA Silk"… to the closest material in the list. */
+export const familyOf = (name: string): FilamentType => FAMILIES.find(([re]) => re.test(name.trim().toUpperCase()))?.[1] ?? 'Custom'
+
 export interface Expense { id: string; description: string; price: number }
 export interface PostProcess { id: string; name: string; timeMinutes: number; ratePerHour: number }
 
@@ -37,12 +49,20 @@ export interface PostProcess { id: string; name: string; timeMinutes: number; ra
 export interface ModelInfo {
   file: string
   volume: number
-  area: number
+  /** Area facing up or down, and facing sideways, in mm². */
+  flat: number
+  side: number
   size: [number, number, number]
   closed: boolean
   infill: number
-  /** Average plastic flow in mm³/s. */
+  walls: number
+  /** Layer height and thickness of the solid top and bottom, in mm. */
+  layer: number
+  skin: number
+  /** Plastic the print settings ask for, in mm³/s. */
   flow: number
+  /** The flow of the profile saved in the file; 0 when it has none. */
+  profile: number
   /** True when weight and time came from the slicer, not from an estimate. */
   sliced: boolean
 }
