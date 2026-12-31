@@ -13,6 +13,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "publish:pages": "npm run build && node scripts/publish.mjs",
     "test": "vitest run",
     "test:core": "cargo test --manifest-path core/Cargo.toml",
     "test:e2e": "node tests/e2e.mjs"

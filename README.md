@@ -34,4 +34,4 @@ npm run dev
 | `cargo test --manifest-path core/Cargo.toml` | Pruebas del cálculo |
 | `npm run core` | Recompila el núcleo; hace falta Rust con `wasm32-unknown-unknown` |
 
-`npm run build` deja en `dist/` una web estática que sirve cualquier alojamiento.
+`npm run build` deja en `dist/` una web estática que sirve cualquier alojamiento. `npm run publish:pages` la compila y la sube a GitHub Pages.
