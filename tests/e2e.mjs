@@ -56,7 +56,9 @@ const axe = async (page, name) => {
   assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target).join(' | ')}`), [], name)
 }
 const noSideScroll = async (page, name) =>
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`)
+  // Phones widen the window to fit whatever overflows, so innerWidth would hide the problem.
+  assert.deepEqual(await page.evaluate((w) => document.documentElement.scrollWidth <= w ? [] : [...document.querySelectorAll('main *')]
+    .filter((e) => e.getBoundingClientRect().right > w + 0.5).map((e) => `${e.tagName}.${e.className}`).slice(0, 5), page.viewportSize().width), [], `${name} scrolls sideways`)
 
 const tests = {
   async 'prices, reacts, remembers'() {
@@ -185,6 +187,12 @@ const tests = {
     await axe(page, 'phone dark')
     await page.locator('.job').scrollIntoViewIfNeeded()
     await shoot(page, 'phone-form', 500)
+    // The worst case: the narrowest screen, a price in millions and a name without spaces.
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.getByLabel('Nombre del trabajo').fill('Lámpara'.repeat(12))
+    await page.getByLabel('Peso', { exact: true }).fill('99999')
+    await page.getByLabel('Cantidad').fill('987')
+    await noSideScroll(page, 'millions at 320 px')
     for (const h of ['#/projects', '#/sales', '#/costs']) {
       await page.goto(URL_ + h)
       await noSideScroll(page, h)
