@@ -1,1 +1,1 @@
-{ "name": "D-Calc", "short_name": "D-Calc", "description": "Calculadora de precios de impresión 3D", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{ "name": "D-Calc", "short_name": "D-Calc", "description": "Calculadora de precios de impresión 3D", "start_url": "./", "display": "standalone", "background_color": "#f1f1f3", "theme_color": "#f1f1f3", "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
