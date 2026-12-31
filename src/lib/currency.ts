@@ -56,21 +56,15 @@ export function detectCurrency(): CurrencyCode {
   return 'USD';
 }
 
-export function formatCurrencyValue(amount: number, currencyCode: CurrencyCode): string {
-  const info = CURRENCIES[currencyCode];
-  const fixed = Math.round(amount * Math.pow(10, info.decimals)) / Math.pow(10, info.decimals);
-  
-  const parts = fixed.toFixed(info.decimals).split('.');
-  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const decPart = parts[1];
-  
-  const formatted = info.decimals > 0 ? `${intPart},${decPart}` : intPart;
-  
-  return info.position === 'before' 
-    ? `${info.symbol}${formatted}`
-    : `${formatted} ${info.symbol}`;
-}
+const formatters = new Map<string, Intl.NumberFormat>();
 
-export function getCurrencySymbol(currencyCode: CurrencyCode): string {
-  return CURRENCIES[currencyCode].symbol;
+/** Written the way the reader's language writes money. */
+export function formatMoney(amount: number, currency: CurrencyCode, locale: string): string {
+  const key = `${locale}|${currency}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });
+    formatters.set(key, f);
+  }
+  return f.format(amount);
 }

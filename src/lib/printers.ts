@@ -147,22 +147,8 @@ export const PRINTER_DATABASE: PrinterModel[] = [
   { id: 'tronxy-veho-600', brand: 'Tronxy', model: 'Veho 600', fullName: 'Tronxy Veho 600', price: 500, lifespanHours: 4500, powerConsumptionWatts: 350, failureRate: 6, maintenancePerHour: 0.10, buildVolume: '600×600×600mm', type: 'fdm' },
 ];
 
-// Group printers by brand for the selector
+/** Brands in alphabetical order, each with its models. */
 export function getPrintersByBrand(): Record<string, PrinterModel[]> {
-  const grouped: Record<string, PrinterModel[]> = {};
-  for (const printer of PRINTER_DATABASE) {
-    if (!grouped[printer.brand]) grouped[printer.brand] = [];
-    grouped[printer.brand].push(printer);
-  }
-  // Sort brands alphabetically
-  const sorted: Record<string, PrinterModel[]> = {};
-  for (const brand of Object.keys(grouped).sort()) {
-    sorted[brand] = grouped[brand];
-  }
-  return sorted;
-}
-
-// Find printer by id
-export function getPrinterById(id: string): PrinterModel | undefined {
-  return PRINTER_DATABASE.find(p => p.id === id);
+  const brands = [...new Set(PRINTER_DATABASE.map((p) => p.brand))].sort();
+  return Object.fromEntries(brands.map((b) => [b, PRINTER_DATABASE.filter((p) => p.brand === b)]));
 }

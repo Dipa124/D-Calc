@@ -1,0 +1,181 @@
+// Drives the built site in a real browser, served from a sub-folder like GitHub Pages.
+// Usage: npm run build && npm run test:e2e   (BROWSER=msedge|chrome, SHOTS=folder)
+import { AxeBuilder } from '@axe-core/playwright'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname, join, normalize } from 'node:path'
+import { chromium } from 'playwright'
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
+const server = createServer(async (req, res) => {
+  const path = normalize(new URL(req.url, 'http://x').pathname.replace(/^\/D-Calc\/?/, '') || 'index.html')
+  try {
+    const body = await readFile(join('dist', path))
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body)
+  } catch {
+    res.writeHead(404).end()
+  }
+}).listen(0, '127.0.0.1')
+await new Promise((r) => server.once('listening', r))
+const URL_ = `http://127.0.0.1:${server.address().port}/D-Calc/`
+const shots = process.env.SHOTS
+const browser = await chromium.launch({ channel: process.env.BROWSER || undefined, args: ['--enable-unsafe-swiftshader'] })
+
+/** A 20 mm cube. */
+function cube() {
+  const v = (i) => [(i & 1) * 20, ((i >> 1) & 1) * 20, ((i >> 2) & 1) * 20]
+  const f = [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]]
+  const b = Buffer.alloc(84 + f.length * 50)
+  b.writeUInt32LE(f.length, 80)
+  f.forEach((t, i) => t.flatMap(v).forEach((n, j) => b.writeFloatLE(n, 84 + i * 50 + 12 + j * 4)))
+  return b
+}
+const gcode = Buffer.from('G28\n; filament used [g] = 12.34\n; estimated printing time (normal mode) = 2h 5m 0s\n; filament_type = PETG\n')
+
+async function open(options = {}, hash = '') {
+  const context = await browser.newContext({ locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1440, height: 900 }, ...options })
+  context.setDefaultTimeout(12_000)
+  const page = await context.newPage()
+  const problems = []
+  page.on('pageerror', (e) => problems.push(e.message))
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|Automatic fallback/i.test(m.text()) && problems.push(m.text()))
+  page.on('request', (r) => !r.url().startsWith(URL_) && !/^(blob|data):/.test(r.url()) && problems.push(`external request: ${r.url()}`))
+  await page.goto(URL_ + hash)
+  await page.locator('.top').waitFor().catch(async () => { throw new Error(`did not start: ${problems.join('; ')} ${await page.locator('body').innerText()}`) })
+  return { context, page, problems }
+}
+const price = (page) => page.locator('.amount .sr').textContent()
+const shoot = async (page, name, wait = 0) => {
+  if (!shots) return
+  await page.waitForTimeout(wait)
+  await page.screenshot({ path: join(shots, `${name}.png`) })
+}
+const axe = async (page, name) => {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target).join(' | ')}`), [], name)
+}
+const noSideScroll = async (page, name) =>
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`)
+
+const tests = {
+  async 'prices, reacts, remembers'() {
+    const { page, problems } = await open()
+    await page.locator('canvas.on').waitFor()
+    assert.match(await price(page), /5,09\s€/)
+    await page.getByLabel('Peso', { exact: true }).fill('120,5')
+    await page.getByLabel('Cantidad').fill('3')
+    const after = await price(page)
+    assert.notEqual(after, '5,09 €')
+    await page.getByRole('radio', { name: /Lujo/ }).check({ force: true })
+    assert.notEqual(await price(page), after)
+    await shoot(page, 'desktop', 4500)
+    await page.locator('.legend button').nth(5).hover()
+    await shoot(page, 'desktop-hover', 900)
+    const kept = await price(page)
+    await page.waitForTimeout(400)
+    await page.reload()
+    assert.equal(await price(page), kept)
+    await axe(page, 'calculator')
+    assert.deepEqual(problems, [])
+  },
+  async 'opens models'() {
+    const { page, problems } = await open()
+    const input = page.locator('.open input')
+    await input.setInputFiles({ name: 'cubo.stl', mimeType: 'model/stl', buffer: cube() })
+    await page.getByText('20 × 20 × 20 mm').waitFor()
+    await page.getByText('Peso y tiempo estimados').waitFor()
+    const weight = page.getByLabel('Peso', { exact: true })
+    const at15 = await weight.inputValue()
+    await page.getByLabel('Relleno').fill('100')
+    assert.equal(await weight.inputValue(), '9,9')
+    assert.notEqual(at15, '9,9')
+    await shoot(page, 'stl', 4500)
+    await input.setInputFiles({ name: 'x.gcode', mimeType: 'text/plain', buffer: gcode })
+    await page.getByText('leídos del laminado').waitFor()
+    assert.equal(await weight.inputValue(), '12,34')
+    assert.equal(await page.getByLabel('Filamento').inputValue(), 'PETG')
+    await input.setInputFiles({ name: 'roto.3mf', mimeType: 'x', buffer: Buffer.from('nope') })
+    await page.getByText('El archivo está dañado').waitFor()
+    assert.deepEqual(problems, [])
+  },
+  async 'customer link shows no costs and escapes text'() {
+    const { page, context, problems } = await open()
+    await page.getByLabel('Nombre del trabajo').fill('<img src=x onerror=alert(1)>')
+    await page.getByRole('button', { name: 'Presupuesto para el cliente' }).click()
+    await page.getByRole('button', { name: 'Copiar enlace' }).waitFor()
+    await axe(page, 'quote')
+    const other = await context.newPage()
+    await other.goto(page.url())
+    await other.getByText('<img src=x onerror=alert(1)>').waitFor()
+    const text = await other.locator('main').innerText()
+    assert.ok(!/Beneficio|margen|Amortización/i.test(text))
+    assert.match(text, /5,09\s€/)
+    await shoot(other, 'quote')
+    await other.goto(`${URL_}#q=zzz`)
+    await other.reload()
+    await other.getByText('incompleto o dañado').waitFor()
+    assert.deepEqual(problems, [])
+  },
+  async 'saves, sells, undoes'() {
+    const { page, problems } = await open()
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await page.getByRole('button', { name: 'Registrar venta' }).click()
+    await page.getByRole('link', { name: 'Ventas' }).click()
+    await page.getByRole('row').nth(1).waitFor()
+    await axe(page, 'sales')
+    await shoot(page, 'sales', 300)
+    await page.getByRole('link', { name: 'Proyectos' }).click()
+    await page.getByRole('button', { name: 'Borrar' }).click()
+    await page.getByText('Aún no has guardado').waitFor()
+    await page.getByRole('button', { name: 'Deshacer' }).last().click()
+    await page.getByRole('button', { name: 'Abrir' }).waitFor()
+    await axe(page, 'projects')
+    await page.goto(`${URL_}#/costs`)
+    await page.getByText('Documento interno').waitFor()
+    await axe(page, 'costs')
+    await shoot(page, 'costs', 300)
+    assert.deepEqual(problems, [])
+  },
+  async 'phone, dark, every language'() {
+    const { page, problems } = await open({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' })
+    await page.locator('canvas.on').waitFor()
+    await shoot(page, 'phone', 4000)
+    for (const lang of ['en', 'eu', 'zh', 'es']) {
+      await page.locator('.prefs select').nth(1).selectOption(lang)
+      await noSideScroll(page, lang)
+    }
+    await page.getByRole('heading', { name: 'Impresora y taller' }).click()
+    await axe(page, 'phone')
+    await page.locator('.job').scrollIntoViewIfNeeded()
+    await shoot(page, 'phone-form', 500)
+    for (const h of ['#/projects', '#/sales', '#/costs']) {
+      await page.goto(URL_ + h)
+      await noSideScroll(page, h)
+    }
+    assert.deepEqual(problems, [])
+  },
+  async 'works without WebGL and with reduced motion'() {
+    const { page } = await open({ reducedMotion: 'reduce' })
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+    await page.reload()
+    await page.locator('.flat').waitFor()
+    await page.waitForTimeout(1500)
+    assert.match(await price(page), /5,09\s€/)
+    assert.ok(await page.locator('.flat').isVisible())
+  },
+}
+
+const only = process.argv[2]
+const results = await Promise.all(Object.entries(tests).filter(([n]) => !only || n.includes(only)).map(async ([name, run]) => {
+  try {
+    await run()
+    console.log(`ok    ${name}`)
+    return true
+  } catch (e) {
+    console.log(`FAIL  ${name}\n${e.message}`)
+    return false
+  }
+}))
+await browser.close()
+process.exit(results.every(Boolean) ? 0 : 1)

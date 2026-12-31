@@ -1,0 +1,67 @@
+import { useEffect, useSyncExternalStore } from 'react'
+import { LOCALE_NAMES, type Key } from './i18n'
+import { CURRENCIES, type CurrencyCode } from './lib/currency'
+import { patchProject, setState, useStore, whenSaveFails } from './lib/store'
+import type { Locale } from './lib/types'
+import { useI18n } from './ui/i18n-context'
+import { Icon, toast, Toasts } from './ui/toast'
+import { Calculator } from './views/Calculator'
+import { CostSheet, QuotePage } from './views/Documents'
+import { Projects, Sales } from './views/Library'
+
+const NAV: [string, Key][] = [['#/', 'navCalculator'], ['#/projects', 'navProjects'], ['#/sales', 'navSales']]
+
+function View({ hash }: { hash: string }) {
+  if (hash.startsWith('#q=')) return <QuotePage code={hash.slice(3)} />
+  if (hash === '#/projects') return <Projects />
+  if (hash === '#/sales') return <Sales />
+  if (hash === '#/costs') return <CostSheet />
+  return <Calculator />
+}
+
+export function App() {
+  const { t, locale, currency } = useI18n()
+  const theme = useStore((s) => s.theme)
+  const hash = useSyncExternalStore((fn) => (addEventListener('hashchange', fn), () => removeEventListener('hashchange', fn)), () => location.hash)
+
+  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  useEffect(() => { document.documentElement.lang = locale }, [locale])
+  useEffect(() => whenSaveFails(() => toast(t('saveError'), { bad: true })), [t])
+  useEffect(() => scrollTo(0, 0), [hash])
+
+  return (
+    <>
+      <header className="top no-print">
+        <a className="skip" href="#data" onClick={(e) => {
+          e.preventDefault()
+          const el = document.getElementById('data') ?? document.querySelector('main')
+          el?.focus()
+          el?.scrollIntoView()
+        }}>{t('skip')}</a>
+        <a className="brand" href="#/" translate="no">D-Calc</a>
+        <nav aria-label="D-Calc">
+          {NAV.map(([href, key]) => {
+            const here = href === '#/' ? !NAV.slice(1).some(([h]) => h === hash) && !hash.startsWith('#q=') : hash === href
+            return <a key={href} href={href} aria-current={here ? 'page' : undefined}>{t(key)}</a>
+          })}
+        </nav>
+        <div className="prefs">
+          <select aria-label={t('currency')} value={currency} onChange={(e) => patchProject({ currency: e.target.value as CurrencyCode })}>
+            {Object.keys(CURRENCIES).map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select aria-label={t('language')} value={locale} onChange={(e) => setState({ locale: e.target.value as Locale })}>
+            {Object.entries(LOCALE_NAMES).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
+          </select>
+          <button type="button" className="icon" aria-label={t(theme === 'dark' ? 'themeLight' : 'themeDark')} title={t(theme === 'dark' ? 'themeLight' : 'themeDark')}
+            onClick={() => setState({ theme: theme === 'dark' ? 'light' : 'dark' })}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
+        </div>
+      </header>
+      <View hash={hash} />
+      <footer className="bottom no-print">
+        <p>{t('privacy')}</p>
+        <a href="https://github.com/Dipa124/D-Calc" rel="noreferrer">{t('source')}</a>
+      </footer>
+      <Toasts />
+    </>
+  )
+}

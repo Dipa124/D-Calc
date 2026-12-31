@@ -1,276 +1,154 @@
-// D-Calc — Types (v7 — Professional Redesign)
-
 import type { CurrencyCode } from './currency'
-import type { Locale } from './i18n'
 
-export type FilamentType =
-  | 'PLA' | 'PLA+' | 'ABS' | 'PETG' | 'TPU' | 'Nylon'
-  | 'CarbonFiber' | 'WoodFill' | 'MetalFill' | 'HIPS' | 'PVA' | 'ASA' | 'PC' | 'Custom';
+export type Locale = 'es' | 'en' | 'eu' | 'zh'
+export type TierId = 'competitive' | 'standard' | 'premium' | 'luxury'
+export type SaleType = 'wholesale' | 'retail' | 'custom' | 'rush'
+export type Rounding = 'none' | '0.99' | '0.50' | '1.00'
+export type BandId = 'material' | 'machine' | 'labour' | 'risk' | 'overhead' | 'delivery' | 'profit' | 'tax'
 
-export type SaleType = 'wholesale' | 'retail' | 'custom' | 'rush';
-export type PricingTier = 'competitive' | 'standard' | 'premium' | 'luxury';
-export type PostProcessType = 'none' | 'supportRemoval' | 'sanding' | 'painting' | 'assembly' | 'gluing' | 'polishing' | 'custom';
+/** Bottom to top: the order in which the price is "printed". */
+export const BANDS: readonly { id: BandId; color: string }[] = [
+  { id: 'material', color: '#e76624' },
+  { id: 'machine', color: '#338ced' },
+  { id: 'labour', color: '#e24d8b' },
+  { id: 'risk', color: '#0aac23' },
+  { id: 'overhead', color: '#9887ef' },
+  { id: 'delivery', color: '#00a888' },
+  { id: 'profit', color: '#d28e05' },
+  { id: 'tax', color: '#8fa6ad' },
+]
+export const TIERS: readonly TierId[] = ['competitive', 'standard', 'premium', 'luxury']
+export const SALE_TYPES: readonly SaleType[] = ['wholesale', 'retail', 'rush', 'custom']
+export const ROUNDINGS: readonly Rounding[] = ['none', '0.99', '0.50', '1.00']
 
-// ─── App Page ───
-export type AppPage = 'home' | 'calculator' | 'auth' | 'dashboard';
+/** Typical spool price per kg and density in g/cm³. */
+export const FILAMENTS = {
+  PLA: [20, 1.24], 'PLA+': [25, 1.24], PETG: [25, 1.27], ABS: [22, 1.04], ASA: [28, 1.07],
+  TPU: [35, 1.21], Nylon: [45, 1.14], PC: [50, 1.2], CarbonFiber: [60, 1.3], WoodFill: [30, 1.15],
+  MetalFill: [55, 2.3], HIPS: [22, 1.04], PVA: [50, 1.23], Custom: [20, 1.24],
+} as const satisfies Record<string, readonly [number, number]>
+export type FilamentType = keyof typeof FILAMENTS
+export const FILAMENT_IDS = Object.keys(FILAMENTS) as FilamentType[]
 
-// ─── Extra Expense (not per hour) ───
-export interface ExtraExpense {
-  id: string;
-  description: string;
-  price: number;
+export interface Expense { id: string; description: string; price: number }
+export interface PostProcess { id: string; name: string; timeMinutes: number; ratePerHour: number }
+
+/** Geometry of an opened model, kept so weight and time can be re-estimated. */
+export interface ModelInfo {
+  file: string
+  volume: number
+  area: number
+  size: [number, number, number]
+  closed: boolean
+  infill: number
+  /** Average plastic flow in mm³/s. */
+  flow: number
+  /** True when weight and time came from the slicer, not from an estimate. */
+  sliced: boolean
 }
 
-// ─── Monthly Expense ───
-export interface MonthlyExpense {
-  id: string;
-  description: string;
-  amount: number;
-}
-
-// ─── Post-Process Step (multiple per piece) ───
-export interface PostProcess {
-  id: string;
-  name: string;             // e.g. "Sanding", "Painting", "Remove imperfections"
-  timeMinutes: number;      // Time in minutes for this step
-  ratePerHour: number;      // Rate per hour for this step
-}
-
-// ─── Printer Profile (user-created) ───
-export interface PrinterProfile {
-  id: string;
-  name: string;                  // e.g. "My Bambu P1S"
-  model: string;                 // e.g. "Bambu Lab P1S"
-  price: number;                 // Purchase price in local currency
-  expectedLifespanYears: number; // Years before replacement (converted to hours internally)
-  powerConsumptionWatts: number; // Average power consumption during printing
-  failureRate: number;           // Default failure rate percentage
-  isDefault?: boolean;           // If this is the user's default profile
-}
-
-// ─── Sub-piece ───
 export interface SubPiece {
-  id: string;
-  name: string;
-  color: string;
-  filamentType: FilamentType;
-  customFilamentName: string;
-  filamentCostPerKg: number;
-  printWeight: number;
-  wastePercentage: number;
-  printTimeHours: number;
-  printTimeMinutes: number;
-  quantity: number;
-  // Post-processing (multiple steps per piece)
-  postProcesses: PostProcess[];
-  // Design (per-piece)
-  designTimeMinutes: number;
-  designHourlyRate: number;
-  // Extra expenses (not per hour)
-  extraExpenses: ExtraExpense[];
+  id: string
+  name: string
+  color: string
+  filamentType: FilamentType
+  filamentCostPerKg: number
+  printWeight: number
+  wastePercentage: number
+  printTimeHours: number
+  printTimeMinutes: number
+  quantity: number
+  postProcesses: PostProcess[]
+  designTimeMinutes: number
+  designHourlyRate: number
+  extraExpenses: Expense[]
+  model: ModelInfo | null
 }
 
-// ─── Project shared params ───
 export interface ProjectParams {
-  printerProfileId: string;       // Printer profile ID or 'custom'
-  printerCost: number;
-  printerLifespanHours: number;
-  powerConsumptionWatts: number;
-  electricityCostPerKWh: number;
-  failureRate: number;
-  // Logistics & Business
-  supervisionCostPerHour: number; // Rate for passive print supervision (low — ~5% of print time)
-  taxRate: number;
-  packagingCostPerProject: number;
-  shippingCostPerProject: number;
-  // Amortization
-  dailyUsageHours: number;          // Average hours per day the printer is used
-  amortizationMonths: number;       // Payback period in months
-  monthlyMaintenanceCost: number;   // Monthly maintenance cost
-  additionalInitialCost: number;    // Additional initial investment (tools, accessories)
-  bufferFactor: number;             // Multiplier for unexpected downtime (1.0 = none, 1.3 = 30% buffer)
-  // Business options
-  commissionPercentage: number;     // Platform commission % (Etsy, Amazon, etc.)
-  commissionFixed: number;          // Fixed platform fee per sale
-  priceRounding: 'none' | '0.99' | '0.50' | '1.00';  // Psychological price rounding
-  minimumOrderPrice: number;        // Floor price — no sale below this
-  // Project-level extra expenses
-  extraExpenses: ExtraExpense[];
-  // Monthly expenses (rent, software, insurance, etc.)
-  monthlyExpenses: MonthlyExpense[];
+  printerProfileId: string
+  printerCost: number
+  powerConsumptionWatts: number
+  electricityCostPerKWh: number
+  failureRate: number
+  supervisionCostPerHour: number
+  taxRate: number
+  packagingCostPerProject: number
+  shippingCostPerProject: number
+  dailyUsageHours: number
+  amortizationMonths: number
+  monthlyMaintenanceCost: number
+  additionalInitialCost: number
+  bufferFactor: number
+  commissionPercentage: number
+  commissionFixed: number
+  priceRounding: Rounding
+  minimumOrderPrice: number
+  extraExpenses: Expense[]
+  monthlyExpenses: Expense[]
 }
 
-// ─── Project ───
 export interface Project {
-  id: string;
-  name: string;
-  saleType: SaleType;
-  customMultiplier: number;
-  selectedTier: PricingTier;
-  subPieces: SubPiece[];
-  params: ProjectParams;
-  currency: CurrencyCode;
-  locale: Locale;
+  id: string
+  name: string
+  saleType: SaleType
+  customMultiplier: number
+  selectedTier: TierId
+  subPieces: SubPiece[]
+  params: ProjectParams
+  currency: CurrencyCode
+}
+export interface SavedProject { project: Project; savedAt: number; price: number }
+export interface Sale {
+  id: string
+  projectName: string
+  tier: TierId
+  currency: CurrencyCode
+  price: number
+  profit: number
+  soldAt: number
+}
+export interface PrinterProfile {
+  id: string
+  name: string
+  price: number
+  watts: number
+  failureRate: number
+  bed: [number, number, number]
 }
 
-// ─── Cost breakdown ───
-export interface SubPieceCostBreakdown {
-  subPieceId: string;
-  subPieceName: string;
-  quantity: number;
-  materialCost: number;
-  printerDepreciation: number;
-  electricityCost: number;
-  supervisionCost: number;
-  postProcessCost: number;
-  designCost: number;
-  extraExpensesCost: number;
-  failureCost: number;
-  subtotalPerUnit: number;
-  overheadPerUnit: number;
-  baseCostPerUnit: number;
-  profitPerUnit: number;
-  priceBeforeTaxPerUnit: number;
-  taxPerUnit: number;
-  totalPerUnit: number;
-  totalForQuantity: number;
+// ─── What the Rust core returns ───
+export interface PieceCost {
+  id: string
+  quantity: number
+  material: number
+  depreciation: number
+  electricity: number
+  supervision: number
+  postProcess: number
+  extras: number
+  risk: number
+  overhead: number
+  unitCost: number
+  design: number
+  totalCost: number
 }
-
-export interface ProjectPricingResult {
-  tier: PricingTier;
-  tierLabel: string;
-  tierDescription: string;
-  profitMargin: number;
-  subPieceBreakdowns: SubPieceCostBreakdown[];
-  totalMaterialCost: number;
-  totalBaseCost: number;
-  totalProfit: number;
-  totalPriceBeforeTax: number;
-  totalTax: number;
-  totalPackaging: number;
-  totalShipping: number;
-  totalExtraExpenses: number;
-  totalCommission: number;
-  totalProjectPrice: number;
-  roundedPrice: number;
+export interface TierQuote {
+  tier: TierId
+  markup: number
+  price: number
+  net: number
+  tax: number
+  shipping: number
+  commission: number
+  profit: number
+  bands: Record<BandId, number>
+  lineNets: number[]
 }
-
-// ─── Filament database (no descriptions, no custom price suggestion) ───
-export const FILAMENT_DEFAULTS: Record<FilamentType, { costPerKg: number }> = {
-  PLA: { costPerKg: 20 },
-  'PLA+': { costPerKg: 25 },
-  ABS: { costPerKg: 22 },
-  PETG: { costPerKg: 25 },
-  TPU: { costPerKg: 35 },
-  Nylon: { costPerKg: 45 },
-  CarbonFiber: { costPerKg: 60 },
-  WoodFill: { costPerKg: 30 },
-  MetalFill: { costPerKg: 55 },
-  HIPS: { costPerKg: 22 },
-  PVA: { costPerKg: 50 },
-  ASA: { costPerKg: 28 },
-  PC: { costPerKg: 50 },
-  Custom: { costPerKg: 0 },
-};
-
-// ─── Sale type config ───
-export const SALE_TYPE_CONFIG: Record<SaleType, { marginMultiplier: number; subtitle: string }> = {
-  wholesale: { marginMultiplier: 0.6, subtitle: '×0.6' },
-  retail: { marginMultiplier: 1.0, subtitle: '×1.0' },
-  custom: { marginMultiplier: 1.0, subtitle: 'Custom' },
-  rush: { marginMultiplier: 1.8, subtitle: '×1.8' },
-};
-
-// ─── Pricing tier config (Lujo = diamond blue) ───
-export const PRICING_TIER_CONFIG: Record<PricingTier, { label: string; description: string; baseMargin: number; color: string; accent: string; darkAccent: string }> = {
-  competitive: { label: 'competitive', description: 'Aggressive pricing', baseMargin: 0.25, color: 'sage', accent: 'bg-sage/15 text-sage border-sage/30', darkAccent: '#6B9E72' },
-  standard: { label: 'standard', description: 'Balanced margin', baseMargin: 0.60, color: 'copper', accent: 'bg-copper/15 text-copper border-copper/30', darkAccent: '#C77D3A' },
-  premium: { label: 'premium', description: 'Quality positioning', baseMargin: 1.20, color: 'gold', accent: 'bg-gold/15 text-gold border-gold/30', darkAccent: '#D4A843' },
-  luxury: { label: 'luxury', description: 'Exclusive service', baseMargin: 2.00, color: 'diamond', accent: 'bg-diamond/15 text-diamond border-diamond/30', darkAccent: '#4FC3F7' },
-};
-
-// ─── Post-processing type defaults ───
-export const POST_PROCESS_DEFAULTS: Record<PostProcessType, { ratePerHour: number; description: string }> = {
-  none: { ratePerHour: 0, description: 'No post-processing' },
-  supportRemoval: { ratePerHour: 10, description: 'Remove supports and clean' },
-  sanding: { ratePerHour: 15, description: 'Sanding and smoothing' },
-  painting: { ratePerHour: 20, description: 'Painting and finishing' },
-  assembly: { ratePerHour: 18, description: 'Assembly and joining' },
-  gluing: { ratePerHour: 12, description: 'Gluing parts together' },
-  polishing: { ratePerHour: 16, description: 'Polishing and buffing' },
-  custom: { ratePerHour: 15, description: 'Custom post-processing' },
-};
-
-let _idCounter = 0;
-export function generateId(): string { return `sp_${Date.now()}_${++_idCounter}`; }
-export function generateProjectId(): string { return `proj_${Date.now()}_${++_idCounter}`; }
-export function generateProfileId(): string { return `prf_${Date.now()}_${++_idCounter}`; }
-export function generateExpenseId(): string { return `exp_${Date.now()}_${++_idCounter}`; }
-export function generatePostProcessId(): string { return `pp_${Date.now()}_${++_idCounter}`; }
-
-export function getDefaultSubPiece(): SubPiece {
-  return {
-    id: generateId(), name: 'Piece 1', color: '#C77D3A',
-    filamentType: 'PLA', customFilamentName: '', filamentCostPerKg: 20,
-    printWeight: 50, wastePercentage: 8,
-    printTimeHours: 3, printTimeMinutes: 30,
-    quantity: 1,
-    postProcesses: [],
-    designTimeMinutes: 0, designHourlyRate: 25,
-    extraExpenses: [],
-  };
-}
-
-export function getDefaultProjectParams(): ProjectParams {
-  return {
-    printerProfileId: 'custom',
-    printerCost: 300, printerLifespanHours: 5000,
-    powerConsumptionWatts: 200, electricityCostPerKWh: 0.15,
-    failureRate: 5,
-    supervisionCostPerHour: 5,
-    taxRate: 21, packagingCostPerProject: 0.50, shippingCostPerProject: 0,
-    dailyUsageHours: 8, amortizationMonths: 30,
-    monthlyMaintenanceCost: 0, additionalInitialCost: 0,
-    bufferFactor: 1.0,
-    commissionPercentage: 0, commissionFixed: 0,
-    priceRounding: 'none', minimumOrderPrice: 0,
-    extraExpenses: [],
-    monthlyExpenses: [],
-  };
-}
-
-export function getDefaultProject(): Project {
-  return {
-    id: generateProjectId(), name: 'My Project', saleType: 'retail',
-    customMultiplier: 1.4, selectedTier: 'standard',
-    subPieces: [getDefaultSubPiece()], params: getDefaultProjectParams(),
-    currency: 'EUR', locale: 'es',
-  };
-}
-
-// ─── Helper: Convert printer profile to project params ───
-export function printerProfileToParams(profile: PrinterProfile): Partial<ProjectParams> {
-  // Estimate hours from years: 8h/day * 250 working days = 2000h/year
-  const estimatedHours = profile.expectedLifespanYears * 2000;
-  return {
-    printerProfileId: profile.id,
-    printerCost: profile.price,
-    printerLifespanHours: estimatedHours,
-    powerConsumptionWatts: profile.powerConsumptionWatts,
-    failureRate: profile.failureRate,
-  };
-}
-
-// ─── Default generic printer profile ───
-export function getDefaultPrinterProfile(): PrinterProfile {
-  return {
-    id: 'custom',
-    name: 'Generic FDM',
-    model: 'Generic',
-    price: 300,
-    expectedLifespanYears: 2.5,
-    powerConsumptionWatts: 200,
-    failureRate: 5,
-    isDefault: true,
-  };
+export interface Quote {
+  pieces: PieceCost[]
+  tiers: TierQuote[]
+  breakEven: number
+  weight: number
+  hours: number
 }

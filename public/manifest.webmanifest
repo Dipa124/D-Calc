@@ -1,0 +1,1 @@
+{ "name": "D-Calc", "short_name": "D-Calc", "description": "Calculadora de precios de impresión 3D", "start_url": "./", "display": "standalone", "background_color": "#0f2e36", "theme_color": "#0f2e36", "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
