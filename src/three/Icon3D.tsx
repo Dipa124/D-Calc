@@ -3,7 +3,7 @@ import type { ToyName } from './objects'
 
 type Handle = { poke(): void; hold(on: boolean): void; dispose(): void }
 /** Decorative on purpose: the text next to it always says the same thing. */
-export function Icon3D({ name, model, color = '#ff5a1f', active, pulse, className = '' }: {
+export function Icon3D({ name, model, color = '#bf4f2a', active, pulse, className = '' }: {
   name?: ToyName; model?: Float32Array; color?: string; active?: boolean; pulse?: unknown; className?: string
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -11,7 +11,7 @@ export function Icon3D({ name, model, color = '#ff5a1f', active, pulse, classNam
   useEffect(() => {
     let gone = false
     import('./engine').then(({ mountIcon }) => {
-      if (!gone) icon.current = mountIcon(canvas.current!, model ? { positions: model, color } : name!)
+      if (!gone) icon.current = mountIcon(canvas.current!, model ?? name!, color)
     }).catch(() => { /* No WebGL: the page reads the same without it. */ })
     return () => {
       gone = true

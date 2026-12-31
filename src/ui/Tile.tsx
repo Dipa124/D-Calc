@@ -20,6 +20,7 @@ export function Tile({ tone, icon, title, hint, wide, lit, children }: {
   } as CSSProperties
   return (
     <section
+      data-band={tone}
       className={`tile${wide ? ' wide' : ''}${lit ? ' lit' : ''}`}
       style={style}
       onFocus={() => setBusy(true)}
@@ -31,7 +32,7 @@ export function Tile({ tone, icon, title, hint, wide, lit, children }: {
           <p className="cost"><i />{t(tone)}: <b>{money(bands[tone])}</b></p>
           {hint && <p>{hint}</p>}
         </div>
-        <Icon3D name={icon} active={busy || lit} />
+        <Icon3D name={icon} color={BANDS.find((b) => b.id === tone)!.color} active={busy || lit} />
       </header>
       {children}
     </section>

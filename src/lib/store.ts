@@ -31,7 +31,7 @@ export function sanitizeState(v: unknown): State {
     printers: list(o.printers, 100, sanitizePrinter),
     maker: text(o.maker),
     locale: oneOf(o.locale, LOCALES, detectLocale()),
-    theme: oneOf(o.theme, ['light', 'dark'], 'dark'),
+    theme: oneOf(o.theme, ['light', 'dark'], 'light'),
   }
 }
 

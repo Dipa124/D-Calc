@@ -1,17 +1,17 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { patchProject } from '../lib/store'
-import { BANDS, TIERS, type Project, type Quote, type TierQuote } from '../lib/types'
+import { BANDS, TIERS, type BandId, type Project, type Quote, type TierQuote } from '../lib/types'
 import { AnimatedMoney } from '../ui/AnimatedMoney'
 import { Choice } from '../ui/fields'
 import { useI18n } from '../ui/i18n-context'
 
 const R = 172
 const LENGTH = 2 * Math.PI * R
-const GAP = 3
+const GAP = 4
 
-/** The price as a chronograph: each arc is a cost and the hand points at it. */
-export function Ticket({ project, quote, tier, band, onBand, children }: {
-  project: Project; quote: Quote; tier: TierQuote; band: number; onBand: (i: number) => void; children: ReactNode
+/** The price as a sundial: each arc is a cost and the shadow points at it. */
+export function Ticket({ project, quote, tier, band, onBand, onPick, children }: {
+  project: Project; quote: Quote; tier: TierQuote; band: number; onBand: (i: number) => void; onPick: (id: BandId) => void; children: ReactNode
 }) {
   const { t, money, number } = useI18n()
   const amounts = BANDS.map((b) => tier.bands[b.id])
@@ -21,30 +21,30 @@ export function Ticket({ project, quote, tier, band, onBand, children }: {
   const loss = tier.profit < -0.004
   const target = band >= 0 ? band : BANDS.findIndex((b) => b.id === 'profit')
   const hand = (starts[target]! + shares[target]! / 2) * 360
+  // Always the short way round.
+  const turn = useRef(hand)
+  turn.current += ((hand - turn.current) % 360 + 540) % 360 - 180
   return (
     <aside className="ticket" id="price" aria-label={t('price')}>
       <div className="dial" onPointerLeave={() => onBand(-1)}>
         <svg viewBox="-220 -220 440 440" aria-hidden="true">
-          <defs>
-            <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#f0cb8c" /><stop offset="0.3" stopColor="#6e4d23" /><stop offset="0.55" stopColor="#d9a75c" /><stop offset="0.8" stopColor="#4a3318" /><stop offset="1" stopColor="#c08d45" />
-            </linearGradient>
-            <radialGradient id="face"><stop offset="0" stopColor="#2a1e29" /><stop offset="0.7" stopColor="#170f16" /><stop offset="1" stopColor="#0b070b" /></radialGradient>
-          </defs>
-          <circle r="214" fill="url(#bezel)" /><circle r="207" fill="#0b070b" /><circle r="204" fill="url(#face)" />
-          {Array.from({ length: 120 }, (_, i) => (
-            <line key={i} y1={-200} y2={i % 10 ? -194 : -186} stroke={i % 10 ? '#7b6443' : '#e2b874'} strokeWidth={i % 10 ? 1 : 2.2} transform={`rotate(${i * 3})`} />
+          <circle className="plate" r="214" />
+          {Array.from({ length: 100 }, (_, i) => (
+            <line key={i} className="tick" y1={-206} y2={i % 5 ? -200 : -194} transform={`rotate(${i * 3.6})`} />
           ))}
-          <g fill="none" strokeWidth="17" transform="rotate(-90)">
-            <circle r={R} stroke="#ffffff10" />
+          <g fill="none" strokeWidth="26" transform="rotate(-90)">
+            <circle className="track" r={R} />
             {BANDS.map((b, i) => shares[i]! > 0.003 && (
               <circle key={b.id} className={band >= 0 && band !== i ? 'arc off' : 'arc'} r={R} stroke={b.color}
                 strokeDasharray={`${Math.max(1, shares[i]! * LENGTH - GAP)} ${LENGTH}`} strokeDashoffset={-starts[i]! * LENGTH}
-                onPointerEnter={() => onBand(i)} />
+                onPointerEnter={() => onBand(i)} onClick={() => onPick(b.id)} />
             ))}
           </g>
-          <circle r="156" fill="none" stroke="#7b6443" strokeWidth="0.8" />
-          <g className="hand" style={{ transform: `rotate(${hand}deg)` }}><path d="M0 -188 L6 -148 L0 -140 L-6 -148 Z" fill="#f1e7da" /></g>
+          {/* The shadow is the hand. When you lose money, it looks back. */}
+          <g className="hand" style={{ transform: `rotate(${turn.current}deg)` }}>
+            <path d="M-20 0 L-34 -156 Q0 -166 34 -156 L20 0 Q0 16 -20 0 Z" />
+            {loss && <g className="stare"><path d="M-26 -128 Q-15 -141 -4 -128 Q-15 -120 -26 -128 Z M4 -128 Q15 -141 26 -128 Q15 -120 4 -128 Z" /><circle cx="-14" cy="-129" r="4.5" /><circle cx="14" cy="-129" r="4.5" /></g>}
+          </g>
         </svg>
         <div className="face">
           <h2>{band >= 0 ? t(BANDS[band]!.id) : t('price')}</h2>
@@ -66,7 +66,7 @@ export function Ticket({ project, quote, tier, band, onBand, children }: {
       <dl aria-label={t('whereItGoes')} onPointerLeave={() => onBand(-1)}>
         {BANDS.map((b, i) => (
           <div key={b.id} className={band === i ? 'on' : ''} onPointerEnter={() => onBand(i)}>
-            <dt><i style={{ background: b.color }} />{t(b.id)}</dt>
+            <dt><i style={{ background: b.color }} /><button type="button" onClick={() => onPick(b.id)} onFocus={() => onBand(i)} onBlur={() => onBand(-1)}>{t(b.id)}</button></dt>
             <dd>{money(amounts[i]!)}<em>{number(shares[i]! * 100, 0)} %</em></dd>
           </div>
         ))}

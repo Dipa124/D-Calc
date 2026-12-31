@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Key } from '../i18n'
 import { quote as price } from '../lib/core'
 import { openModel } from '../lib/open-model'
 import { clientQuote, encodeQuote } from '../lib/share'
 import { getState, newId, newProject, patchPiece, patchProject, saveProject, setState, useStore } from '../lib/store'
-import { BANDS, FILAMENTS, FILAMENT_IDS, TIERS, type ModelInfo, type SubPiece } from '../lib/types'
+import { BANDS, FILAMENTS, FILAMENT_IDS, TIERS, type BandId, type ModelInfo, type SubPiece } from '../lib/types'
 import { Icon3D } from '../three/Icon3D'
 import type { ToyName } from '../three/objects'
 import { TextField } from '../ui/fields'
@@ -23,6 +24,10 @@ const ERRORS: Record<string, Key> = {
 const meshes = new Map<string, Float32Array>()
 export const ownQuotes = new Set<string>()
 const STEPS = [['piece', 'job1', 'spool'], ['workshop', 'job2', 'printer'], ['sale', 'job3', 'tag']] as const satisfies [string, Key, ToyName][]
+
+const WHERE: Record<BandId, (typeof STEPS)[number][0]> = {
+  material: 'piece', machine: 'piece', labour: 'piece', risk: 'workshop', overhead: 'workshop', delivery: 'sale', profit: 'sale', tax: 'sale',
+}
 
 export function Calculator() {
   const { t, money, locale } = useI18n()
@@ -90,6 +95,13 @@ export function Calculator() {
     location.hash = `q=${code}`
   }
 
+  /** Straight from a cost to the fields that decide it. */
+  const pick = (id: BandId) => {
+    flushSync(() => setStep(WHERE[id]))
+    const tile = document.querySelector<HTMLElement>(`.work [data-band='${id}']`)
+    tile?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    tile?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
+  }
   const lit = BANDS[band]?.id
   const bed = bedOf(project.params.printerProfileId, printers)
   return (
@@ -100,7 +112,7 @@ export function Calculator() {
         e.target.value = ''
         if (file) onFile(file)
       }} />
-      <Hero onOpen={() => input.current!.click()} />
+      <Hero bands={tier.bands} onOpen={() => input.current!.click()} onPick={pick} />
       <div className="bench" id="data" tabIndex={-1}>
         <div className="work">
           <div className="job">
@@ -111,7 +123,7 @@ export function Calculator() {
           <div className="steps" role="group" aria-label={t('details')}>
             {STEPS.map(([id, label, icon]) => (
               <button key={id} type="button" aria-pressed={step === id} onClick={() => setStep(id)}>
-                <Icon3D name={icon} active={step === id} /><span>{t(label)}</span>
+                <Icon3D name={icon} color="#4f7a68" active={step === id} /><span>{t(label)}</span>
               </button>
             ))}
           </div>
@@ -122,7 +134,7 @@ export function Calculator() {
           {step === 'workshop' && <WorkshopForm params={project.params} lit={lit} />}
           {step === 'sale' && <SellingForm project={project} lit={lit} />}
         </div>
-        <Ticket project={project} quote={quote} tier={tier} band={band} onBand={setBand}>
+        <Ticket project={project} quote={quote} tier={tier} band={band} onBand={setBand} onPick={pick}>
           <div className="actions">
             <button type="button" className="button sun" onClick={share}>{t('quoteButton')}</button>
             <button type="button" className="button line" onClick={() => undoable(t('saleDone'), ['sales'], () => setState({

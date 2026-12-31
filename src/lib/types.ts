@@ -8,14 +8,14 @@ export type BandId = 'material' | 'machine' | 'labour' | 'risk' | 'overhead' | '
 
 /** One colour per kind of cost, the same everywhere in the site. */
 export const BANDS: readonly { id: BandId; color: string }[] = [
-  { id: 'material', color: '#e76624' },
-  { id: 'machine', color: '#338ced' },
-  { id: 'labour', color: '#e24d8b' },
-  { id: 'risk', color: '#0aac23' },
-  { id: 'overhead', color: '#9887ef' },
-  { id: 'delivery', color: '#00a888' },
-  { id: 'profit', color: '#d28e05' },
-  { id: 'tax', color: '#8fa6ad' },
+  { id: 'material', color: '#bf4f2a' },
+  { id: 'machine', color: '#3f70b0' },
+  { id: 'labour', color: '#b34a6e' },
+  { id: 'risk', color: '#6a8a2c' },
+  { id: 'overhead', color: '#7b66b3' },
+  { id: 'delivery', color: '#00887a' },
+  { id: 'profit', color: '#b5811a' },
+  { id: 'tax', color: '#7d8a88' },
 ]
 export const TIERS: readonly TierId[] = ['competitive', 'standard', 'premium', 'luxury']
 export const SALE_TYPES: readonly SaleType[] = ['wholesale', 'retail', 'rush', 'custom']
