@@ -1,4 +1,4 @@
-import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/archivo/index.css'
 import '@fontsource-variable/bodoni-moda/index.css'
 import './styles.css'
 import { Component, type ReactNode } from 'react'

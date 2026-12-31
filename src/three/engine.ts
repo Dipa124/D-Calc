@@ -5,14 +5,26 @@ import {
 import { makeModel, makeToy, type Toy, type ToyName } from './objects'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
+/** Set when this machine cannot animate smoothly: the pieces stay, the motion goes. */
+let slow = false
+const still = () => slow || calm.matches
 
 function studio(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
+  renderer.debug.checkShaderErrors = import.meta.env.DEV
+  const gl = renderer.getContext()
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const device = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+  if (/swiftshader|llvmpipe|software|basic render/i.test(device)) slow = true
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
   const scene = new Scene()
   scene.add(new HemisphereLight('#f4f8ff', '#e8e6da', 1.75))
   return { renderer, scene }
+}
+/** Without the parallel extension this would only block earlier, so it is skipped. */
+const compile = async (renderer: WebGLRenderer, what: Scene, camera: PerspectiveCamera, lights: Scene) => {
+  if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(what, camera, lights).catch(() => {})
 }
 function disposeTree(root: Group) {
   root.traverse((o) => {
@@ -27,6 +39,7 @@ function disposeTree(root: Group) {
 const SIZE = 256
 interface Slot { canvas: HTMLCanvasElement; pen: CanvasRenderingContext2D; toy: Toy; t: number; energy: number; hold: boolean; seen: boolean; dirty: boolean }
 let shop: ReturnType<typeof studio> | undefined
+let warm: Promise<unknown> | true | undefined
 const lens = new PerspectiveCamera(30, 1, 0.1, 20)
 lens.position.set(0.34, -0.3, 5.6)
 const slots = new Map<HTMLCanvasElement, Slot>()
@@ -41,7 +54,7 @@ const seen = new IntersectionObserver((entries) => {
   wake()
 })
 function wake() {
-  if (frame) return
+  if (frame || warm !== true) return
   last = performance.now()
   frame = requestAnimationFrame(draw)
 }
@@ -53,7 +66,7 @@ function draw(now: number) {
   let again = false
   const { renderer, scene } = shop!
   for (const s of slots.values()) {
-    const live = !calm.matches && s.energy > 0
+    const live = !still() && s.energy > 0
     if (!s.seen || (!live && !s.dirty)) continue
     if (live) {
       s.energy = s.hold ? 1 : Math.max(0, s.energy - dt * 0.8)
@@ -102,6 +115,12 @@ export function mountIcon(canvas: HTMLCanvasElement, what: ToyName | Float32Arra
   const slot: Slot = { canvas, pen: canvas.getContext('2d')!, toy, t: 0, energy: 0, hold: false, seen: false, dirty: true }
   slots.set(canvas, slot)
   seen.observe(canvas)
+  if (!warm) {
+    // Shaders compile in the background instead of freezing the first frame.
+    const { renderer, scene } = shop
+    const sample = new Scene().add(toy.group)
+    warm = compile(renderer, sample, lens, scene).then(() => { warm = true; wake() })
+  }
   return {
     poke() { slot.energy = Math.max(slot.energy, 1.2); wake() },
     hold(on: boolean) { slot.hold = on; if (on) slot.energy = 1; wake() },
@@ -133,7 +152,7 @@ export interface Cell { el: HTMLElement; name: ToyName; color: string }
 
 export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: Cell[], theme: 'light' | 'dark') {
   const { renderer, scene } = studio(canvas)
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+  renderer.setPixelRatio(slow ? 0.75 : Math.min(devicePixelRatio, 1.5))
   const camera = new PerspectiveCamera(22, 1, 0.1, 80)
   camera.position.z = 20
   const wallpaint = new MeshStandardMaterial({ roughness: 1 })
@@ -177,7 +196,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
   let hovered = -1
   const aim = new Vector3()
   const pointer = new Vector3()
-  const start = performance.now()
+  let start = performance.now()
   let next = 0
   let before = 0
   let timer = 0
@@ -231,9 +250,9 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
       scene.add(p.toy.group)
       p.t = next
       busy = true
-      if (calm.matches && next < pieces.length) return true
+      if (still() && next < pieces.length) return true
     }
-    const k = calm.matches ? 1 : 1 - Math.exp(-dt * 7)
+    const k = still() ? 1 : 1 - Math.exp(-dt * 7)
     if (lamp.position.distanceTo(aim) > 0.01) {
       lamp.position.lerp(aim, k)
       lamp.target.position.set(lamp.position.x * 0.25, lamp.position.y * 0.25, 0)
@@ -244,7 +263,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
       const up = 0.55 * p.size + 0.1 + Math.sqrt(p.share) * 1.1 * p.size + (hovered === i ? 0.7 : 0)
       if (Math.abs(up - p.z) > 0.002) busy = true
       p.z += (up - p.z) * k
-      if (!calm.matches && (hovered === i || now - start < 2600)) {
+      if (!still() && (hovered === i || now - start < 2600)) {
         p.t += dt
         p.toy.tick(p.t)
         busy = true
@@ -256,9 +275,9 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
     })
     const p = pieces[haunt.who]!
     const long = shadowOf(p, haunt.height) && free()
-    const want = long && next >= pieces.length && (now < haunt.until || calm.matches) ? 1 : 0
+    const want = long && next >= pieces.length && (now < haunt.until || still()) ? 1 : 0
     if (Math.abs(want - haunt.open) > 0.01) busy = true
-    haunt.open += (want - haunt.open) * (calm.matches ? 1 : 1 - Math.exp(-dt * 14))
+    haunt.open += (want - haunt.open) * (still() ? 1 : 1 - Math.exp(-dt * 14))
     const s = p.size * 0.22
     eyes.forEach((eye, i) => {
       eye.visible = haunt.open > 0.03
@@ -276,9 +295,31 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
 
   let running = false
   let onScreen = false
-  const loop = (now: number) => { if (!step(now)) sleep() }
+  let ready = false
+  // Watches its own pace: first fewer pixels, then no motion at all.
+  let frames = 0
+  let spent = 0
+  let lowered = false
+  const pace = (ms: number) => {
+    if (slow || next < pieces.length || !ms) return
+    spent += ms
+    if (++frames < 12 && spent < 900) return
+    const mean = spent / frames
+    frames = spent = 0
+    if (mean < 40) return
+    if (lowered) slow = true
+    lowered = true
+    lamp.shadow.mapSize.set(1024, 1024)
+    lamp.shadow.map?.dispose()
+    lamp.shadow.map = null
+    renderer.setPixelRatio(0.75)
+  }
+  const loop = (now: number) => {
+    pace(Math.max(0, now - before))
+    if (!step(now)) sleep()
+  }
   function wakeUp() {
-    if (running || !onScreen) return
+    if (running || !onScreen || !ready) return
     running = true
     before = performance.now()
     renderer.setAnimationLoop(loop)
@@ -289,7 +330,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
   }
   // Every few seconds they look out from another shadow, then hide again.
   const stir = () => {
-    if (calm.matches || !onScreen || document.hidden) return
+    if (still() || !onScreen || document.hidden) return
     const now = performance.now()
     if (now < haunt.until) return
     if (haunt.open < 0.05) {
@@ -304,7 +345,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
   timer = window.setInterval(stir, 1700)
 
   const move = (e: PointerEvent) => {
-    if (calm.matches || !onScreen) return
+    if (still() || !onScreen) return
     const r = host.getBoundingClientRect()
     pointer.set((e.clientX - r.left) / 100 - half.x, half.y - (e.clientY - r.top) / 100, 1)
     aim.set(pointer.x, Math.max(-half.y * 1.4, pointer.y), 3.1)
@@ -318,6 +359,10 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
   const sized = new ResizeObserver(place)
   place()
   lamp.position.set(half.x * 0.6, half.y * 0.4, 9)
+  const first = pieces[next++]!
+  first.toy = makeToy(first.name, first.color)
+  scene.add(first.toy.group)
+  compile(renderer, scene, camera, scene).then(() => { ready = true; start = performance.now(); wakeUp() })
   sized.observe(host)
   visible.observe(host)
   addEventListener('pointermove', move, { passive: true })
@@ -326,6 +371,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
     hover(i: number) { hovered = i; wakeUp() },
     theme(name: 'light' | 'dark') { paintWalls(name); wakeUp() },
     dispose() {
+      onScreen = false
       sleep()
       clearInterval(timer)
       visible.disconnect()

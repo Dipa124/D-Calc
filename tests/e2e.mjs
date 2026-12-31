@@ -20,7 +20,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.once('listening', r))
 const URL_ = `http://127.0.0.1:${server.address().port}/D-Calc/`
 const shots = process.env.SHOTS
-const browser = await chromium.launch({ channel: process.env.BROWSER || undefined, args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({ channel: process.env.BROWSER || undefined, args: process.env.SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-unsafe-swiftshader'] })
 
 /** A 20 mm cube. */
 function cube() {

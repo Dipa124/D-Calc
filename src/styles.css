@@ -229,7 +229,7 @@ input[type='color']::-webkit-color-swatch { border: 0; border-radius: 6px; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 600; color: var(--soft); }
-th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 td i { display: inline-block; width: 11px; height: 11px; border-radius: 6px; margin-right: 9px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .n { text-align: right; padding-right: 0; padding-left: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tfoot td { border: 0; padding-block: 5px; }
@@ -239,12 +239,12 @@ tfoot tr:first-child td { padding-top: 14px; }
 /* Paper is paper in both themes. */
 .sheet { --ink: #14261f; --soft: #465a51; --accent: #17473a; --line: #bccabf; background: #fff; color: var(--ink); padding: clamp(22px, 5vw, 56px); display: grid; gap: 30px; box-shadow: 18px 26px 44px -14px rgb(var(--shade) / var(--depth)); border-radius: 4px; }
 .sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-.sheet header p { font-size: 1.15rem; overflow-wrap: anywhere; }
+.sheet header p { margin-top: 12px; font-size: 1.15rem; overflow-wrap: anywhere; }
 .sheet header strong { font-size: 1.15rem; }
 .sheet section p { color: var(--soft); }
 .sheet footer { color: var(--soft); }
 
-.bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px 28px; color: var(--soft); font-size: 0.92rem; border-top: 1px solid var(--hair); }
+.bottom { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px 28px; color: var(--soft); font-size: 0.92rem; border-top: 1px solid var(--hair); }
 .bottom a { padding: 4px 0; }
 .toasts { position: fixed; z-index: 40; left: 50%; translate: -50%; bottom: 84px; width: min(480px, 100vw - 24px); display: grid; gap: 8px; pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; background: var(--accent); color: var(--on-accent); border-radius: 6px; box-shadow: 10px 16px 30px -8px rgb(var(--shade) / 0.6); animation: rise 0.25s ease-out; }

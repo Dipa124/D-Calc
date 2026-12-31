@@ -28,10 +28,26 @@ const csp: Plugin = {
   ],
 }
 
+/** Fetches the core and the two fonts alongside the script, not after it. */
+const preload: Plugin = {
+  name: 'preload',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_, { bundle }) => Object.keys(bundle ?? {})
+      .filter((f) => /\.wasm$|\/(archivo|bodoni-moda)-latin-wght-normal[^/]*\.woff2$/.test(f))
+      .map((f) => ({
+        tag: 'link',
+        injectTo: 'head' as const,
+        attrs: { rel: 'preload', href: `./${f}`, crossorigin: '', ...(f.endsWith('.wasm') ? { as: 'fetch' } : { as: 'font', type: 'font/woff2' }) },
+      })),
+  },
+}
+
 export default defineConfig({
   // Relative paths: the same build works on GitHub Pages, Vercel or any folder.
   base: './',
-  plugins: [react(), csp],
+  plugins: [react(), csp, preload],
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 700 },
   test: { include: ['tests/**/*.test.ts'] },
