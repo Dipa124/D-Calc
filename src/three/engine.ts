@@ -7,6 +7,7 @@ import { makeModel, makeToy, type Toy, type ToyName } from './objects'
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** Set when this machine cannot animate smoothly: the pieces stay, the motion goes. */
 let slow = false
+const COARSE = devicePixelRatio > 1 ? 1 : 0.75
 const still = () => slow || calm.matches
 
 function studio(canvas: HTMLCanvasElement) {
@@ -153,7 +154,7 @@ export interface Cell { el: HTMLElement; name: ToyName; color: string }
 
 export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: Cell[], theme: 'light' | 'dark') {
   const { renderer, scene } = studio(canvas)
-  renderer.setPixelRatio(slow ? 0.75 : Math.min(devicePixelRatio, 1.5))
+  renderer.setPixelRatio(slow ? COARSE : Math.min(devicePixelRatio, 1.5))
   const camera = new PerspectiveCamera(22, 1, 0.1, 80)
   camera.position.z = 20
   const wallpaint = new MeshStandardMaterial({ roughness: 1 })
@@ -313,7 +314,7 @@ export function mountHero(host: HTMLElement, canvas: HTMLCanvasElement, cells: C
     lamp.shadow.mapSize.set(1024, 1024)
     lamp.shadow.map?.dispose()
     lamp.shadow.map = null
-    renderer.setPixelRatio(0.75)
+    renderer.setPixelRatio(COARSE)
   }
   const loop = (now: number) => {
     pace(Math.max(0, now - before))
