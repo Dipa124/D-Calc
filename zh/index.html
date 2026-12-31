@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;self&#39; &#39;wasm-unsafe-eval&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39;; connect-src &#39;self&#39;; worker-src &#39;self&#39;; manifest-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>免费 3D 打印报价计算器：支持 STL、3MF、G-code | D-Calc</title>
+<meta name="description" content="计算 3D 打印该收多少钱：材料、机器折旧、电费、人工、失败损耗、平台佣金和税费。直接打开 STL、3MF 或 G-code 文件，免费，无需注册。" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://dipa124.github.io/D-Calc/zh/" />
+<link rel="alternate" hreflang="es" href="https://dipa124.github.io/D-Calc/" />
+<link rel="alternate" hreflang="en" href="https://dipa124.github.io/D-Calc/en/" />
+<link rel="alternate" hreflang="eu" href="https://dipa124.github.io/D-Calc/eu/" />
+<link rel="alternate" hreflang="zh" href="https://dipa124.github.io/D-Calc/zh/" />
+<link rel="alternate" hreflang="x-default" href="https://dipa124.github.io/D-Calc/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="D-Calc" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://dipa124.github.io/D-Calc/zh/" />
+<meta property="og:title" content="免费 3D 打印报价计算器：支持 STL、3MF、G-code | D-Calc" />
+<meta property="og:description" content="计算 3D 打印该收多少钱：材料、机器折旧、电费、人工、失败损耗、平台佣金和税费。直接打开 STL、3MF 或 G-code 文件，免费，无需注册。" />
+<meta property="og:image" content="https://dipa124.github.io/D-Calc/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"D-Calc","url":"https://dipa124.github.io/D-Calc/zh/","description":"计算 3D 打印该收多少钱：材料、机器折旧、电费、人工、失败损耗、平台佣金和税费。直接打开 STL、3MF 或 G-code 文件，免费，无需注册。","inLanguage":"zh","applicationCategory":"BusinessApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly","image":"https://dipa124.github.io/D-Calc/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <script type="module" crossorigin src="../assets/index-rVyoV8vi.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-BF0RTdD1.css">
+    <link rel="preload" href="../assets/dcalc_core-Crg4knF4.wasm" crossorigin="" as="fetch">
+    <link rel="preload" href="../assets/mona-sans-latin-wdth-normal-DK-4eQ1f.woff2" crossorigin="" as="font" type="font/woff2">
+  </head>
+  <body>
+    <div id="root"><main class="page"><h1>3D 打印该收多少钱？</h1><p>打开切片软件的文件，或输入重量和时间，价格立即显示。</p><noscript><p>计算器需要 JavaScript 才能在浏览器中运算。</p></noscript></main></div>
+    <section class="guide no-print" aria-labelledby="guide">
+<div class="priced">
+<div><h2 id="guide">如何计算 3D 打印的价格</h2><p>先把制作成本加起来，再加上利润，最后加税。耗材只是其中一部分：以一件 50 克、打印 3 小时 30 分钟的 PLA 零件为例，耗材只占售价的 21%。</p></div>
+<table><caption>示例：50 克 PLA，打印 3 小时 30 分钟</caption>
+<thead><tr><th scope="col">项目</th><th scope="col">计算依据</th><th scope="col" class="n">金额</th></tr></thead>
+<tbody><tr><th scope="row">材料</th><td>50 克加 8% 损耗，每公斤 20 欧元</td><td class="n">€1.08</td></tr><tr><th scope="row">机器与电费</th><td>300 欧元打印机的折旧与 200 瓦耗电</td><td class="n">€0.25</td></tr><tr><th scope="row">人工</th><td>照看 5% 的打印时间，每小时 5 欧元</td><td class="n">€0.88</td></tr><tr><th scope="row">打印失败</th><td>以上合计的 5%，用于弥补废件</td><td class="n">€0.11</td></tr><tr><th scope="row">包装</th><td>一个普通纸盒</td><td class="n">€0.50</td></tr><tr><th scope="row">利润</th><td>“标准”价格档位的收益</td><td class="n">€1.39</td></tr><tr><th scope="row">增值税</th><td>以上合计的 21%</td><td class="n">€0.88</td></tr></tbody>
+<tfoot><tr class="grand"><th scope="row" colspan="2">售价</th><td class="n">€5.09</td></tr></tfoot>
+</table>
+</div>
+<h2>常见问题</h2>
+<div class="faq"><div><h3>3D 打印一小时的成本是多少？</h3><p>用打印机价格除以回本前的使用小时数，再加上电费。一台 300 欧元的打印机，每天使用 8 小时、30 个月回本，约为每小时 0.04 欧元；按 200 瓦、每度电 0.15 欧元计算，电费约为每小时 0.03 欧元。</p></div><div><h3>怎样知道零件的重量和打印时间？</h3><p>打开 G-code 或已切片的 3MF，计算器会读取准确数据。对于 STL 或未切片的 3MF，会根据形状、填充和壁数进行估算。</p></div><div><h3>支持哪些切片软件？</h3><p>支持 Bambu Studio、OrcaSlicer、Anycubic Slicer Next、PrusaSlicer 和 Cura 的文件。</p></div><div><h3>应该加多少利润？</h3><p>没有适合所有人的数字，这取决于你的时间、零件难度和市场价格。D-Calc 提供四个价格档位，你也可以输入自己的价格，查看盈亏。</p></div><div><h3>我的文件会上传吗？</h3><p>不会。所有计算都在浏览器中完成，模型和价格都不会离开你的电脑，也无需注册账号。</p></div></div>
+</section>
+<footer class="bottom no-print">
+<p>数据只保存在此浏览器中。</p>
+<nav aria-label="语言"><a href="../" hreflang="es" lang="es">Español</a><a href="../en/" hreflang="en" lang="en">English</a><a href="../eu/" hreflang="eu" lang="eu">Euskara</a><a href="../zh/" hreflang="zh" lang="zh" aria-current="page">中文</a></nav>
+<a href="https://github.com/Dipa124/D-Calc" rel="noreferrer">GitHub 源代码</a>
+</footer>
+  </body>
+</html>

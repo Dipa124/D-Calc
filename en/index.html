@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;self&#39; &#39;wasm-unsafe-eval&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39;; connect-src &#39;self&#39;; worker-src &#39;self&#39;; manifest-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free 3D Print Price Calculator: STL, 3MF, G-code | D-Calc</title>
+<meta name="description" content="Work out what to charge for a 3D print: filament, machine, power, labour, failed prints, fees and VAT. Open your STL, 3MF or G-code. Free, no account." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://dipa124.github.io/D-Calc/en/" />
+<link rel="alternate" hreflang="es" href="https://dipa124.github.io/D-Calc/" />
+<link rel="alternate" hreflang="en" href="https://dipa124.github.io/D-Calc/en/" />
+<link rel="alternate" hreflang="eu" href="https://dipa124.github.io/D-Calc/eu/" />
+<link rel="alternate" hreflang="zh" href="https://dipa124.github.io/D-Calc/zh/" />
+<link rel="alternate" hreflang="x-default" href="https://dipa124.github.io/D-Calc/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="D-Calc" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:url" content="https://dipa124.github.io/D-Calc/en/" />
+<meta property="og:title" content="Free 3D Print Price Calculator: STL, 3MF, G-code | D-Calc" />
+<meta property="og:description" content="Work out what to charge for a 3D print: filament, machine, power, labour, failed prints, fees and VAT. Open your STL, 3MF or G-code. Free, no account." />
+<meta property="og:image" content="https://dipa124.github.io/D-Calc/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"D-Calc","url":"https://dipa124.github.io/D-Calc/en/","description":"Work out what to charge for a 3D print: filament, machine, power, labour, failed prints, fees and VAT. Open your STL, 3MF or G-code. Free, no account.","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly","image":"https://dipa124.github.io/D-Calc/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <script type="module" crossorigin src="../assets/index-rVyoV8vi.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-BF0RTdD1.css">
+    <link rel="preload" href="../assets/dcalc_core-Crg4knF4.wasm" crossorigin="" as="fetch">
+    <link rel="preload" href="../assets/mona-sans-latin-wdth-normal-DK-4eQ1f.woff2" crossorigin="" as="font" type="font/woff2">
+  </head>
+  <body>
+    <div id="root"><main class="page"><h1>How much should you charge for a 3D print?</h1><p>Open the file from your slicer, or type the weight and time. The price shows up right away.</p><noscript><p>The calculator needs JavaScript to do the maths in your browser.</p></noscript></main></div>
+    <section class="guide no-print" aria-labelledby="guide">
+<div class="priced">
+<div><h2 id="guide">How to price a 3D print</h2><p>Add up what the part costs you to make, then your profit, then tax. Filament is only a share of it: in this example, a 50 g PLA part that takes 3 h 30 min, it is 21% of the price.</p></div>
+<table><caption>Example: 50 g of PLA and 3 h 30 min of printing</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Where it comes from</th><th scope="col" class="n">Amount</th></tr></thead>
+<tbody><tr><th scope="row">Material</th><td>50 g plus 8% waste, at €20/kg</td><td class="n">€1.08</td></tr><tr><th scope="row">Machine and power</th><td>Depreciation of a €300 printer and 200 W of power</td><td class="n">€0.25</td></tr><tr><th scope="row">Labour</th><td>Watching over 5% of the print time, at €5/h</td><td class="n">€0.88</td></tr><tr><th scope="row">Failed prints</th><td>5% of the above, for parts that go wrong</td><td class="n">€0.11</td></tr><tr><th scope="row">Packaging</th><td>A simple box</td><td class="n">€0.50</td></tr><tr><th scope="row">Profit</th><td>What you earn at the Standard price level</td><td class="n">€1.39</td></tr><tr><th scope="row">VAT</th><td>21% on everything above</td><td class="n">€0.88</td></tr></tbody>
+<tfoot><tr class="grand"><th scope="row" colspan="2">Selling price</th><td class="n">€5.09</td></tr></tfoot>
+</table>
+</div>
+<h2>Common questions</h2>
+<div class="faq"><div><h3>How much does an hour of 3D printing cost?</h3><p>Divide the price of the printer by the hours you will use it until it pays for itself, then add power. A €300 printer paid back over 30 months at 8 hours a day costs about €0.04 per hour, plus €0.03 of electricity at 200 W and €0.15/kWh. That is why material and your own time usually weigh more.</p></div><div><h3>How do I know the weight and print time?</h3><p>Open the G-code or the sliced 3MF and the calculator reads the exact figures. With an STL or an unsliced 3MF it estimates them from the shape, infill and walls.</p></div><div><h3>Which slicers does it work with?</h3><p>It reads files from Bambu Studio, OrcaSlicer, Anycubic Slicer Next, PrusaSlicer and Cura. From a 3MF project it also takes the filament, colour and infill.</p></div><div><h3>What margin should I add?</h3><p>No single figure suits everyone: it depends on your time, how hard the part is and what others charge. D-Calc suggests four price levels, or you type your own price and see what you earn or lose.</p></div><div><h3>How do I include Etsy or Amazon fees?</h3><p>Enter the percentage and the fixed part in the Sale tab. Fees are taken from the final price, so the calculator raises the price just enough to cover them.</p></div><div><h3>Are my files uploaded?</h3><p>No. Everything is worked out in your browser: neither models nor prices leave your computer. You do not need an account either.</p></div></div>
+</section>
+<footer class="bottom no-print">
+<p>Your data stays in this browser.</p>
+<nav aria-label="Languages"><a href="../" hreflang="es" lang="es">Español</a><a href="../en/" hreflang="en" lang="en" aria-current="page">English</a><a href="../eu/" hreflang="eu" lang="eu">Euskara</a><a href="../zh/" hreflang="zh" lang="zh">中文</a></nav>
+<a href="https://github.com/Dipa124/D-Calc" rel="noreferrer">Source on GitHub</a>
+</footer>
+  </body>
+</html>
