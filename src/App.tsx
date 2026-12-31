@@ -27,7 +27,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => { document.documentElement.lang = locale }, [locale])
   useEffect(() => whenSaveFails(() => toast(t('saveError'), { bad: true })), [t])
-  useEffect(() => scrollTo(0, 0), [hash])
+  useEffect(() => { scrollTo(0, 0) }, [hash])
 
   return (
     <>

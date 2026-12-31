@@ -63,7 +63,7 @@ export function formatMoney(amount: number, currency: CurrencyCode, locale: stri
   const key = `${locale}|${currency}`;
   let f = formatters.get(key);
   if (!f) {
-    f = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });
+    f = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', signDisplay: 'negative' });
     formatters.set(key, f);
   }
   return f.format(amount);

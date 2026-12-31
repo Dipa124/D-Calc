@@ -82,7 +82,7 @@ export class PrintScene {
     this.key.shadow.normalBias = 0.6
     const rim = new DirectionalLight('#8fd3ff', 1.1)
     rim.position.set(-1, 0.6, -1.2)
-    this.scene.add(new HemisphereLight('#dff3ff', '#27464e', 1.7), this.key, this.key.target, rim, this.part, this.plate, this.nozzle)
+    this.scene.add(new HemisphereLight('#dff3ff', '#3a5f68', 2.3), this.key, this.key.target, rim, this.part, this.plate, this.nozzle)
 
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enableZoom = this.controls.enablePan = false
@@ -329,10 +329,10 @@ function makeVase() {
   const index: number[] = []
   for (let j = 0; j <= up; j++) {
     const v = j / up
-    const body = 0.3 + 0.075 * Math.sin(v * Math.PI * 0.95 + 0.15)
+    const body = 0.27 + 0.055 * Math.sin(v * 4.6 + 0.35) + 0.03 * v * v
     for (let i = 0; i <= around; i++) {
       const a = (i / around) * Math.PI * 2
-      const r = body * (1 + 0.07 * Math.cos(9 * a + v * 3.4))
+      const r = body * (1 + 0.09 * Math.cos(7 * a + v * 4.2))
       pos.set([Math.cos(a) * r, v, Math.sin(a) * r], (j * (around + 1) + i) * 3)
       if (i < around && j < up) {
         const p = j * (around + 1) + i
@@ -369,11 +369,11 @@ function gridTexture(w: number, d: number, anisotropy: number) {
   c.width = Math.round(w * scale)
   c.height = Math.round(d * scale)
   const g = c.getContext('2d')!
-  g.fillStyle = '#1b4a55'
+  g.fillStyle = '#123a44'
   g.fillRect(0, 0, c.width, c.height)
   const lines = (length: number, draw: (at: number) => void) => {
     for (let mm = -Math.floor(length / 20) * 10; mm <= length / 2; mm += 10) {
-      g.fillStyle = mm % 50 ? '#2a606c' : '#4b8793'
+      g.fillStyle = mm % 50 ? '#1d4d58' : '#3b7682'
       draw((mm + length / 2) * scale)
     }
   }

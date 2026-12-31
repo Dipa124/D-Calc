@@ -99,7 +99,7 @@ a { color: inherit; }
 .legend h2, .price h2 { font-size: 0.95rem; font-weight: 550; color: var(--chamber-soft); }
 .legend h2 { padding: 0 8px 6px; }
 .legend button {
-  display: grid; grid-template-columns: 12px 1fr auto 3.2em; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+  display: grid; grid-template-columns: 12px 1fr auto 2.6em; align-items: center; gap: 10px; width: 100%; min-height: 40px;
   padding: 4px 8px; border-radius: 6px; text-align: left; transition: background-color 0.15s, opacity 0.15s;
 }
 .legend i { width: 12px; height: 22px; border-radius: 3px; }

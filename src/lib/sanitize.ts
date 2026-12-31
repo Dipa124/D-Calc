@@ -62,7 +62,7 @@ export function sanitizePiece(v: unknown): SubPiece {
     printWeight: num(o.printWeight, 50),
     wastePercentage: num(o.wastePercentage, 8, 0, 500),
     printTimeHours: num(o.printTimeHours, 3),
-    printTimeMinutes: num(o.printTimeMinutes, 0, 0, 59),
+    printTimeMinutes: num(o.printTimeMinutes, 30, 0, 59),
     quantity: Math.floor(num(o.quantity, 1, 1, 1e5)),
     postProcesses: list(o.postProcesses, 50, postProcess),
     designTimeMinutes: num(o.designTimeMinutes),
@@ -77,7 +77,7 @@ export function sanitizeParams(v: unknown): ProjectParams {
   return {
     printerProfileId: text(o.printerProfileId, 'custom', 64),
     printerCost: num(o.printerCost, 300),
-    powerConsumptionWatts: num(o.powerConsumptionWatts, 120),
+    powerConsumptionWatts: num(o.powerConsumptionWatts, 200),
     electricityCostPerKWh: num(o.electricityCostPerKWh, 0.15),
     failureRate: num(o.failureRate, 5, 0, 100),
     supervisionCostPerHour: num(o.supervisionCostPerHour, 5),

@@ -167,15 +167,20 @@ const tests = {
 }
 
 const only = process.argv[2]
-const results = await Promise.all(Object.entries(tests).filter(([n]) => !only || n.includes(only)).map(async ([name, run]) => {
-  try {
-    await run()
-    console.log(`ok    ${name}`)
-    return true
-  } catch (e) {
-    console.log(`FAIL  ${name}\n${e.message}`)
-    return false
+const queue = Object.entries(tests).filter(([n]) => !only || n.includes(only))
+let failed = 0
+// Software WebGL is heavy, so only a few pages run at once.
+await Promise.all([1, 2, 3].map(async () => {
+  for (let job; (job = queue.shift());) {
+    const [name, run] = job
+    try {
+      await run()
+      console.log(`ok    ${name}`)
+    } catch (e) {
+      failed++
+      console.log(`FAIL  ${name}\n${e.message}`)
+    }
   }
 }))
 await browser.close()
-process.exit(results.every(Boolean) ? 0 : 1)
+process.exit(failed ? 1 : 0)
