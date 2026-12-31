@@ -23,7 +23,7 @@ export const en: Messages = {
   details: 'Job details',
   material: 'Material', machine: 'Machine and power', labour: 'Labour', risk: 'Failed prints',
   overhead: 'Fixed costs and extras', delivery: 'Shipping and fees', profit: 'Profit', tax: 'Tax',
-  own: 'Your price', ownLabel: 'Or type the price you want to charge',
+  opened: 'Job opened', own: 'Your price', ownLabel: 'Or type the price you want to charge',
   price: 'Selling price', breakEven: 'Costs covered from {0}', keepOf: 'You keep {0} of every {1} before tax',
   loss: 'At this price you are paying to work: you lose {0}',
   whereItGoes: 'Where the price goes', 

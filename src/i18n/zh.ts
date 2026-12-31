@@ -23,7 +23,7 @@ export const zh: Messages = {
   details: '订单信息',
   material: '材料', machine: '机器与电费', labour: '人工', risk: '打印失败',
   overhead: '固定支出与附加', delivery: '运费与佣金', profit: '利润', tax: '税费',
-  own: '自定价格', ownLabel: '或者输入您想卖的价格',
+  opened: '已打开项目', own: '自定价格', ownLabel: '或者输入您想卖的价格',
   price: '售价', breakEven: '{0} 起可覆盖成本', keepOf: '税前每 {1} 您可得 {0}',
   loss: '按这个价格，您在倒贴钱干活：亏损 {0}',
   whereItGoes: '价格构成', 

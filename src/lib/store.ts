@@ -120,7 +120,7 @@ export function exportBackup() {
   return JSON.stringify({ app: 'd-calc', version: 10, project, projects, sales, printers, maker }, null, 2)
 }
 /** Merges a backup, or opens a single project from version 9. */
-export function importBackup(json: string) {
+export function importBackup(json: string, priceOf: (p: Project) => number) {
   const data: unknown = JSON.parse(json)
   if (!isObject(data)) throw new Error('bad_file')
   if (Array.isArray(data.subPieces)) return openProject(sanitizeProject(data))
@@ -130,8 +130,11 @@ export function importBackup(json: string) {
     const seen = new Set(mine.map(key))
     return [...mine, ...theirs.filter((x) => !seen.has(key(x)))]
   }
+  // The job that was open when the copy was made may never have been saved.
+  const loose = isObject(data.project) && !next.projects.some((p) => p.project.id === next.project.id) && next.project.id !== state.project.id
+  const theirs = loose ? [{ project: next.project, savedAt: Date.now(), price: priceOf(next.project) }, ...next.projects] : next.projects
   setState({
-    projects: merge(state.projects, next.projects, (p) => p.project.id),
+    projects: merge(state.projects, theirs, (p) => p.project.id),
     sales: merge(state.sales, next.sales, (s) => s.id),
     printers: merge(state.printers, next.printers, (p) => p.id),
     maker: state.maker || next.maker,

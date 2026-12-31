@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { exportBackup, getState, importBackup, openProject, setState, useStore } from '../lib/store'
+import { chosen, quote } from '../lib/core'
 import type { CurrencyCode } from '../lib/currency'
 import { SelectField } from '../ui/fields'
 import { Icon3D } from '../three/Icon3D'
@@ -12,8 +13,9 @@ export function Projects() {
   const input = useRef<HTMLInputElement>(null)
   const restore = async (file: File) => {
     try {
-      importBackup(await file.text())
-      toast(t('imported'))
+      const json = await file.text()
+      undoable(t('imported'), ['project', 'activePiece', 'projects', 'sales', 'printers', 'maker'], () =>
+        importBackup(json, (p) => chosen(p, quote(p)).price))
     } catch {
       toast(t('importError'), { bad: true })
     }
@@ -40,7 +42,7 @@ export function Projects() {
             </div>
             <b>{money(price, project.currency)}</b>
             <div className="actions">
-              <button type="button" className="button line" onClick={() => { openProject(project); location.hash = '/' }}>{t('open')}</button>
+              <button type="button" className="button line" onClick={() => { undoable(t('opened'), ['project', 'activePiece'], () => openProject(project)); location.hash = '/' }}>{t('open')}</button>
               <button type="button" className="button line" onClick={() => undoable(t('projectRemoved'), ['projects'], () =>
                 setState({ projects: getState().projects.filter((p) => p.project.id !== project.id) }))}>{t('delete')}</button>
             </div>
