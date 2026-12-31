@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { exportBackup, getState, importBackup, openProject, setState, useStore } from '../lib/store'
 import type { CurrencyCode } from '../lib/currency'
 import { SelectField } from '../ui/fields'
+import { Icon3D } from '../three/Icon3D'
 import { useI18n } from '../ui/i18n-context'
 import { toast, undoable } from '../ui/toast'
 
@@ -28,7 +29,7 @@ export function Projects() {
   return (
     <main className="page">
       <h1>{t('navProjects')}</h1>
-      {!projects.length && <p className="empty">{t('noProjects')}</p>}
+      {!projects.length && <div className="empty"><Icon3D name="parcel" active /><p>{t('noProjects')}</p></div>}
       <ul className="jobs">
         {projects.map(({ project, savedAt, price }) => (
           <li key={project.id}>
@@ -39,8 +40,8 @@ export function Projects() {
             </div>
             <b>{money(price, project.currency)}</b>
             <div className="actions">
-              <button type="button" className="secondary" onClick={() => { openProject(project); location.hash = '/' }}>{t('open')}</button>
-              <button type="button" className="quiet danger" onClick={() => undoable(t('projectRemoved'), ['projects'], () =>
+              <button type="button" className="button line" onClick={() => { openProject(project); location.hash = '/' }}>{t('open')}</button>
+              <button type="button" className="button line" onClick={() => undoable(t('projectRemoved'), ['projects'], () =>
                 setState({ projects: getState().projects.filter((p) => p.project.id !== project.id) }))}>{t('delete')}</button>
             </div>
           </li>
@@ -50,8 +51,8 @@ export function Projects() {
         <h2>{t('backup')}</h2>
         <p>{t('backupHint')}</p>
         <div className="actions">
-          <button type="button" className="secondary" onClick={download}>{t('exportData')}</button>
-          <button type="button" className="secondary" onClick={() => input.current!.click()}>{t('importData')}</button>
+          <button type="button" className="button line" onClick={download}>{t('exportData')}</button>
+          <button type="button" className="button line" onClick={() => input.current!.click()}>{t('importData')}</button>
           <input ref={input} type="file" hidden accept=".json,application/json" onChange={(e) => {
             const f = e.target.files?.[0]
             e.target.value = ''
@@ -85,7 +86,7 @@ export function Sales() {
   return (
     <main className="page">
       <h1>{t('navSales')}</h1>
-      {!all.length ? <p className="empty">{t('noSales')}</p> : (
+      {!all.length ? <div className="empty"><Icon3D name="coins" active /><p>{t('noSales')}</p></div> : (
         <>
           {used.length > 1 && (
             <SelectField label={t('currency')} value={currency!} onChange={(v) => setPicked(v as CurrencyCode)}>

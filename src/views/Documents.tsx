@@ -5,6 +5,7 @@ import { formatMoney } from '../lib/currency'
 import { decodeQuote, type ClientQuote } from '../lib/share'
 import { useStore } from '../lib/store'
 import { BANDS, TIERS, type PieceCost } from '../lib/types'
+import { Icon3D } from '../three/Icon3D'
 import { useI18n } from '../ui/i18n-context'
 import { toast } from '../ui/toast'
 import { ownQuotes } from './Calculator'
@@ -25,16 +26,16 @@ export function QuotePage({ code }: { code: string }) {
     return () => { document.documentElement.lang = ui.locale }
   }, [locale, ui.locale])
   if (q === undefined) return <main className="page" />
-  if (q === null) return <main className="page"><h1>{ui.t('quoteTitle')}</h1><p className="empty">{ui.t('badLink')}</p></main>
+  if (q === null) return <main className="page"><h1>{ui.t('quoteTitle')}</h1><div className="empty"><Icon3D name="spaghetti" active /><p>{ui.t('badLink')}</p></div></main>
   const t = translator(locale)
   const money = (n: number) => formatMoney(n, q.currency, locale)
   const copy = () => navigator.clipboard.writeText(location.href).then(() => toast(t('linkCopied')), () => toast(t('copyFailed'), { bad: true }))
   return (
     <main className="page">
       <div className="actions no-print">
-        {own && <a className="secondary" href="#/">{t('back')}</a>}
-        {own && <button type="button" className="primary" onClick={copy}>{t('copyLink')}</button>}
-        <button type="button" className="secondary" onClick={() => print()}>{t('print')}</button>
+        {own && <a className="button line" href="#/">{t('back')}</a>}
+        {own && <button type="button" className="button ink" onClick={copy}>{t('copyLink')}</button>}
+        <button type="button" className="button line" onClick={() => print()}>{t('print')}</button>
         {own && <p>{t('quoteHint')}</p>}
       </div>
       <article className="sheet">
@@ -80,8 +81,8 @@ export function CostSheet() {
   return (
     <main className="page">
       <div className="actions no-print">
-        <a className="secondary" href="#/">{t('back')}</a>
-        <button type="button" className="primary" onClick={() => print()}>{t('print')}</button>
+        <a className="button line" href="#/">{t('back')}</a>
+        <button type="button" className="button ink" onClick={() => print()}>{t('print')}</button>
         <p>{t('internalOnly')}</p>
       </div>
       <article className="sheet">

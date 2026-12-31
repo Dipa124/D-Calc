@@ -6,7 +6,7 @@ export type SaleType = 'wholesale' | 'retail' | 'custom' | 'rush'
 export type Rounding = 'none' | '0.99' | '0.50' | '1.00'
 export type BandId = 'material' | 'machine' | 'labour' | 'risk' | 'overhead' | 'delivery' | 'profit' | 'tax'
 
-/** Bottom to top: the order in which the price is "printed". */
+/** One colour per kind of cost, the same everywhere in the site. */
 export const BANDS: readonly { id: BandId; color: string }[] = [
   { id: 'material', color: '#e76624' },
   { id: 'machine', color: '#338ced' },

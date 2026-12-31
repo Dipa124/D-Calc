@@ -24,8 +24,9 @@ interface NumberFieldProps {
   max?: number
   step?: number
   integer?: boolean
+  className?: string
 }
-export function NumberField({ label, value, onChange, unit, hint, min = 0, max = 1e7, step = 1, integer }: NumberFieldProps) {
+export function NumberField({ label, value, onChange, unit, hint, min = 0, max = 1e7, step = 1, integer, className = '' }: NumberFieldProps) {
   const id = useId()
   const { locale } = useI18n()
   const [draft, setDraft] = useState<string | null>(null)
@@ -39,7 +40,7 @@ export function NumberField({ label, value, onChange, unit, hint, min = 0, max =
     commit(Math.round((value + by) * 1e4) / 1e4)
   }
   return (
-    <div className="field">
+    <div className={`field ${className}`}>
       <label htmlFor={id}>{label}</label>
       <div className="well">
         <input
@@ -121,23 +122,13 @@ export function Choice<T extends string>({ legend, options, value, onChange, cla
   )
 }
 
-export function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="group">
-      <h3>{title}</h3>
-      {hint && <p>{hint}</p>}
-      {children}
-    </section>
-  )
-}
-
-export function ExpenseList({ title, hint, addLabel, items, onChange }: {
-  title: string; hint?: string; addLabel: string; items: Expense[]; onChange: (items: Expense[]) => void
+export function ExpenseList({ addLabel, items, onChange }: {
+  addLabel: string; items: Expense[]; onChange: (items: Expense[]) => void
 }) {
   const { t, currency } = useI18n()
   const patch = (id: string, change: Partial<Expense>) => onChange(items.map((x) => (x.id === id ? { ...x, ...change } : x)))
   return (
-    <Group title={title} hint={hint}>
+    <>
       {items.map((x) => (
         <div key={x.id} className="row expense">
           <TextField label={t('concept')} value={x.description} onChange={(description) => patch(x.id, { description })} />
@@ -148,7 +139,7 @@ export function ExpenseList({ title, hint, addLabel, items, onChange }: {
       <button type="button" className="quiet" onClick={() => onChange([...items, { id: newId(), description: '', price: 0 }])}>
         <Icon name="plus" />{addLabel}
       </button>
-    </Group>
+    </>
   )
 }
 

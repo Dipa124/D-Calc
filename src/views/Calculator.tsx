@@ -4,12 +4,16 @@ import { quote as price } from '../lib/core'
 import { openModel } from '../lib/open-model'
 import { clientQuote, encodeQuote } from '../lib/share'
 import { getState, newId, newProject, patchPiece, patchProject, saveProject, setState, useStore } from '../lib/store'
-import { FILAMENTS, FILAMENT_IDS, TIERS, type ModelInfo, type SubPiece } from '../lib/types'
-import { Stage } from '../scene/Stage'
+import { BANDS, FILAMENTS, FILAMENT_IDS, TIERS, type ModelInfo, type SubPiece } from '../lib/types'
+import { Icon3D } from '../three/Icon3D'
+import type { ToyName } from '../three/objects'
 import { TextField } from '../ui/fields'
+import { BandsContext } from '../ui/Tile'
 import { useI18n } from '../ui/i18n-context'
 import { toast, undoable } from '../ui/toast'
+import { Hero } from './Hero'
 import { fromGeometry, PieceEditor, toTime } from './PieceEditor'
+import { Ticket } from './Ticket'
 import { bedOf, SellingForm, WorkshopForm } from './Workshop'
 
 const ERRORS: Record<string, Key> = {
@@ -18,6 +22,7 @@ const ERRORS: Record<string, Key> = {
 /** Meshes stay in memory only: they are too big for browser storage. */
 const meshes = new Map<string, Float32Array>()
 export const ownQuotes = new Set<string>()
+const STEPS = [['piece', 'job1', 'spool'], ['workshop', 'job2', 'printer'], ['sale', 'job3', 'tag']] as const satisfies [string, Key, ToyName][]
 
 export function Calculator() {
   const { t, money, locale } = useI18n()
@@ -29,6 +34,9 @@ export function Calculator() {
   const piece = project.subPieces.find((p) => p.id === active) ?? project.subPieces[0]!
   const [busy, setBusy] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [step, setStep] = useState<(typeof STEPS)[number][0]>('piece')
+  const [band, setBand] = useState(-1)
+  const input = useRef<HTMLInputElement>(null)
 
   const onFile = async (file: File) => {
     const id = getState().activePiece
@@ -82,49 +90,56 @@ export function Calculator() {
     location.hash = `q=${code}`
   }
 
+  const lit = BANDS[band]?.id
+  const bed = bedOf(project.params.printerProfileId, printers)
   return (
-    <main className="calculator">
-      <h1 className="sr">D-Calc. {t('tagline')}</h1>
-      <Stage
-        project={project} piece={piece} quote={quote} tier={tier}
-        positions={(piece.model && meshes.get(piece.id)) || null}
-        bed={bedOf(project.params.printerProfileId, printers)}
-      />
-      <div className="panel" id="data" tabIndex={-1}>
-        <div className="job">
-          <TextField label={t('projectName')} value={project.name} placeholder={t('untitled')} onChange={(name) => patchProject({ name })} />
-          <div className="actions">
-            <button type="button" className="primary" onClick={() => { saveProject(tier.price); toast(t('saved')) }}>{t('save')}</button>
-            <button type="button" className="secondary" onClick={() => undoable(t('newDone'), ['project', 'activePiece'], newProject)}>{t('newProject')}</button>
+    <BandsContext value={tier.bands}>
+    <main>
+      <input ref={input} type="file" hidden accept=".stl,.3mf,.gcode,.gco,.g" onChange={(e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (file) onFile(file)
+      }} />
+      <Hero onOpen={() => input.current!.click()} />
+      <div className="bench" id="data" tabIndex={-1}>
+        <div className="work">
+          <div className="job">
+            <TextField label={t('projectName')} value={project.name} placeholder={t('untitled')} onChange={(name) => patchProject({ name })} />
+            <button type="button" className="button ink" onClick={() => { saveProject(tier.price); toast(t('saved')) }}>{t('save')}</button>
+            <button type="button" className="button line" onClick={() => undoable(t('newDone'), ['project', 'activePiece'], newProject)}>{t('newProject')}</button>
           </div>
+          <div className="steps" role="group" aria-label={t('details')}>
+            {STEPS.map(([id, label, icon]) => (
+              <button key={id} type="button" aria-pressed={step === id} onClick={() => setStep(id)}>
+                <Icon3D name={icon} active={step === id} /><span>{t(label)}</span>
+              </button>
+            ))}
+          </div>
+          {step === 'piece' && (
+            <PieceEditor key={piece.id} pieces={project.subPieces} piece={piece} busy={busy} lit={lit} bed={bed}
+              positions={piece.model ? meshes.get(piece.id) : undefined} onOpen={() => input.current!.click()} />
+          )}
+          {step === 'workshop' && <WorkshopForm params={project.params} lit={lit} />}
+          {step === 'sale' && <SellingForm project={project} lit={lit} />}
         </div>
-        <section>
-          <h2>{t('pieces')}</h2>
-          <PieceEditor key={piece.id} pieces={project.subPieces} piece={piece} busy={busy} onFile={onFile} />
-        </section>
-        <details>
-          <summary><h2>{t('workshop')}</h2></summary>
-          <WorkshopForm params={project.params} />
-        </details>
-        <details open>
-          <summary><h2>{t('selling')}</h2></summary>
-          <SellingForm project={project} />
-        </details>
-        <div className="actions end">
-          <button type="button" className="primary" onClick={share}>{t('quoteButton')}</button>
-          <a className="secondary" href="#/costs">{t('costSheet')}</a>
-          <button type="button" className="secondary" onClick={() => undoable(t('saleDone'), ['sales'], () => setState({
-            sales: [{
-              id: newId(), projectName: project.name || t('untitled'), tier: tier.tier, currency: project.currency,
-              price: tier.price, profit: tier.profit, soldAt: Date.now(),
-            }, ...getState().sales],
-          }))}>{t('recordSale')}</button>
-        </div>
+        <Ticket project={project} quote={quote} tier={tier} band={band} onBand={setBand}>
+          <div className="actions">
+            <button type="button" className="button sun" onClick={share}>{t('quoteButton')}</button>
+            <button type="button" className="button line" onClick={() => undoable(t('saleDone'), ['sales'], () => setState({
+              sales: [{
+                id: newId(), projectName: project.name || t('untitled'), tier: tier.tier, currency: project.currency,
+                price: tier.price, profit: tier.profit, soldAt: Date.now(),
+              }, ...getState().sales],
+            }))}>{t('recordSale')}</button>
+            <a className="button line" href="#/costs">{t('costSheet')}</a>
+          </div>
+        </Ticket>
       </div>
-      <a className="pricebar" href="#data" onClick={(e) => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }}>
+      <a className="pricebar" href="#price" onClick={(e) => { e.preventDefault(); document.getElementById('price')!.scrollIntoView({ behavior: 'smooth' }) }}>
         <span>{t(tier.tier)}</span><b>{money(tier.price)}</b>
       </a>
-      {dragging && <div className="dropping"><p>{t('dropNow')}</p></div>}
+      {dragging && <div className="dropping"><Icon3D name="nozzle" active /><p>{t('dropNow')}</p></div>}
     </main>
+    </BandsContext>
   )
 }
